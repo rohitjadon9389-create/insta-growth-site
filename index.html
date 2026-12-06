@@ -1,172 +1,172 @@
 <!DOCTYPE html>
-<html lang="en" class="dark"><head><script>(function(){
-function slug(s){
-  try{return s.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu,'').replace(/\s+/g,'-');}
-  catch(e){return s.trim().toLowerCase().replace(/[^a-z0-9\s_-]/g,'').replace(/\s+/g,'-');}
-}
-function findHashTarget(hash){
-  if(!hash||hash==='#')return null;
-  var raw=hash.charAt(0)==='#'?hash.slice(1):hash;
-  var dec=raw;
-  try{dec=decodeURIComponent(raw);}catch(e){}
-  var el=document.getElementById(raw)||document.getElementById(dec);
-  if(el)return el;
-  try{
-    if(typeof CSS!=='undefined'&&CSS.escape){
-      el=document.querySelector('[name="'+CSS.escape(raw)+'"]')||
-         document.querySelector('[name="'+CSS.escape(dec)+'"]');
-    }else{
-      var named=document.getElementsByName(raw);
-      if(named&&named.length>0)return named[0];
-    }
-  }catch(e){}
-  if(el)return el;
-  var targetSlug=slug(dec);
-  if(targetSlug){
-    var headings=document.querySelectorAll('h1,h2,h3,h4,h5,h6');
-    for(var i=0;i<headings.length;i++){
-      if(slug(headings[i].textContent||'')===targetSlug)return headings[i];
-    }
-  }
-  return null;
-}
-function getInPageHash(a,href){
-  if(href.charAt(0)==='#')return href;
-  try{
-    var u=new URL(href,window.location.href);
-    if(u.hash&&u.origin===window.location.origin&&u.pathname===window.location.pathname){
-      return u.hash;
-    }
-  }catch(e){}
-  return null;
-}
-function findAnchor(target){
-  var el=target instanceof Element?target:(target&&target.parentElement?target.parentElement:null);
-  return el&&typeof el.closest==='function'?el.closest('a'):null;
-}
-function configureAnchor(a){
-  var href=a.getAttribute('href');
-  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
-  if(getInPageHash(a,href)!==null)return;
-  var t=a.getAttribute('target');
-  if(!t||t.toLowerCase()!=='_blank'){a.setAttribute('target','_blank');}
-  if(!a.getAttribute('rel')){a.setAttribute('rel','noopener noreferrer');}
-}
-function configureAllAnchors(){
-  var anchors=document.querySelectorAll('a[href]');
-  for(var i=0;i<anchors.length;i++){configureAnchor(anchors[i]);}
-}
-function postOpenLink(rawUrl){
-  if(typeof rawUrl!=='string'||!rawUrl)return false;
-  try{
-    var u=new URL(rawUrl,document.baseURI);
-    if(u.protocol!=='http:'&&u.protocol!=='https:')return false;
-    window.parent.postMessage({'type':'robinCanvasOpenLink','url':u.href},'*');
-    return true;
-  }catch(e){return false;}
-}
-var nativeOpen=window.open;
-window.open=function(url){
-  if(url!==undefined&&url!==null&&postOpenLink(String(url)))return null;
-  return nativeOpen.apply(window,arguments);
-};
-if(document.readyState==='loading'){
-  document.addEventListener('DOMContentLoaded',configureAllAnchors,{once:true});
-}else{
-  configureAllAnchors();
-}
-document.addEventListener('click',function(event){
-  var a=findAnchor(event.target);
-  if(a)configureAnchor(a);
-},{capture:true});
-document.addEventListener('click',function(event){
-  if(event.defaultPrevented)return;
-  var a=findAnchor(event.target);
-  if(!a)return;
-  var href=a.getAttribute('href');
-  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
-  var hash=getInPageHash(a,href);
-  if(hash===null){
-    if(postOpenLink(a.href))event.preventDefault();
-    return;
-  }
-  event.preventDefault();
-  if(hash==='#'){window.scrollTo({top:0,behavior:'smooth'});return;}
-  var targetEl=findHashTarget(hash);
-  if(targetEl){targetEl.scrollIntoView({behavior:'smooth',block:'start'});}
-});
-})();</script>
-  <!-- Viewport configuration for responsive mobile-first layout -->
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Insta YouTube Growth — Live Firebase Realtime Orders</title>
-
-  <!-- Google Font: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-
-  <!-- Tailwind CSS via CDN -->
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Insta & YouTube Growth — Live Orders</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-          },
           colors: {
             voidbg: '#070a12',
             panelbg: '#0f1524',
-            cardbg: '#151d32',
-            cardhover: '#1c2742',
-          },
-        },
-      },
+            cardbg: '#151d32'
+          }
+        }
+      }
     };
   </script>
-
   <style>
-    /* Base styling and smooth mobile scrolling */
-    html, body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    body {
       background-color: #070a12;
       color: #f8fafc;
-      overflow-x: hidden;
+      min-height: 100vh;
     }
-
-    /* Vibrant Instagram + YouTube + Creator gradient */
-    .creator-gradient {
-      background: linear-gradient(135deg, #f97316 0%, #ec4899 48%, #7c3aed 100%);
-    }
-
-    .glass-card {
-      background: rgba(15, 21, 36, 0.9);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-    }
-
-    @keyframes pulseBeacon {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.3); opacity: 0.6; }
-    }
-
-    .beacon-dot {
-      animation: pulseBeacon 1.8s infinite ease-in-out;
-    }
-
-    /* Custom subtle scrollbar for code modal and live orders */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #0b101d;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #334155;
-      border-radius: 9999px;
+    .brand-grad {
+      background: linear-gradient(135deg, #f97316, #ec4899, #7c3aed);
     }
   </style>
-<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, system-ui, -apple-system, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0, 0, 0, 0);white-space:nowrap;border-width:0}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.inset-x-0{left:0px;right:0px}.top-0{top:0px}.top-20{top:5rem}.z-30{z-index:30}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mx-1\.5{margin-left:0.375rem;margin-right:0.375rem}.mb-1\.5{margin-bottom:0.375rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mb-7{margin-bottom:1.75rem}.mt-0\.5{margin-top:0.125rem}.mt-1\.5{margin-top:0.375rem}.mt-3\.5{margin-top:0.875rem}.mt-2\.5{margin-top:0.625rem}.mt-3{margin-top:0.75rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-1\.5{height:0.375rem}.h-10{height:2.5rem}.h-2\.5{height:0.625rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-\[54vh\]{height:54vh}.max-h-\[590px\]{max-height:590px}.max-h-\[90vh\]{max-height:90vh}.min-h-screen{min-height:100vh}.w-1\.5{width:0.375rem}.w-10{width:2.5rem}.w-11{width:2.75rem}.w-2\.5{width:0.625rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-full{width:100%}.max-w-2xl{max-width:42rem}.max-w-3xl{max-width:48rem}.max-w-7xl{max-width:80rem}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.cursor-pointer{cursor:pointer}.resize-none{resize:none}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-5{gap:1.25rem}.gap-7{gap:1.75rem}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-amber-500\/35{border-color:rgb(245 158 11 / 0.35)}.border-emerald-500\/30{border-color:rgb(16 185 129 / 0.3)}.border-indigo-400\/35{border-color:rgb(129 140 248 / 0.35)}.border-pink-500{--tw-border-opacity:1;border-color:rgb(236 72 153 / var(--tw-border-opacity, 1))}.border-pink-500\/30{border-color:rgb(236 72 153 / 0.3)}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-slate-800\/80{border-color:rgb(30 41 59 / 0.8)}.border-slate-800\/90{border-color:rgb(30 41 59 / 0.9)}.border-emerald-500\/40{border-color:rgb(16 185 129 / 0.4)}.border-pink-500\/35{border-color:rgb(236 72 153 / 0.35)}.border-rose-500\/35{border-color:rgb(244 63 94 / 0.35)}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.bg-amber-500\/10{background-color:rgb(245 158 11 / 0.1)}.bg-black\/75{background-color:rgb(0 0 0 / 0.75)}.bg-cardbg{--tw-bg-opacity:1;background-color:rgb(21 29 50 / var(--tw-bg-opacity, 1))}.bg-cardbg\/90{background-color:rgb(21 29 50 / 0.9)}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.bg-emerald-500\/10{background-color:rgb(16 185 129 / 0.1)}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-indigo-600\/20{background-color:rgb(79 70 229 / 0.2)}.bg-panelbg{--tw-bg-opacity:1;background-color:rgb(15 21 36 / var(--tw-bg-opacity, 1))}.bg-pink-500\/10{background-color:rgb(236 72 153 / 0.1)}.bg-pink-500\/15{background-color:rgb(236 72 153 / 0.15)}.bg-slate-700{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-voidbg{--tw-bg-opacity:1;background-color:rgb(7 10 18 / var(--tw-bg-opacity, 1))}.bg-voidbg\/70{background-color:rgb(7 10 18 / 0.7)}.bg-voidbg\/90{background-color:rgb(7 10 18 / 0.9)}.bg-amber-500\/15{background-color:rgb(245 158 11 / 0.15)}.bg-rose-500\/10{background-color:rgb(244 63 94 / 0.1)}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-orange-400{--tw-gradient-from:#fb923c var(--tw-gradient-from-position);--tw-gradient-to:rgb(251 146 60 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-pink-500{--tw-gradient-to:rgb(236 72 153 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #ec4899 var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-violet-500{--tw-gradient-to:#8b5cf6 var(--tw-gradient-to-position)}.bg-clip-text{-webkit-background-clip:text;background-clip:text}.p-2{padding:0.5rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.pb-1{padding-bottom:0.25rem}.pb-4{padding-bottom:1rem}.pr-1{padding-right:0.25rem}.pt-3{padding-top:0.75rem}.pt-2\.5{padding-top:0.625rem}.text-center{text-align:center}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.font-normal{font-weight:400}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-emerald-200{--tw-text-opacity:1;color:rgb(167 243 208 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-indigo-200{--tw-text-opacity:1;color:rgb(199 210 254 / var(--tw-text-opacity, 1))}.text-indigo-300{--tw-text-opacity:1;color:rgb(165 180 252 / var(--tw-text-opacity, 1))}.text-pink-300{--tw-text-opacity:1;color:rgb(249 168 212 / var(--tw-text-opacity, 1))}.text-pink-400{--tw-text-opacity:1;color:rgb(244 114 182 / var(--tw-text-opacity, 1))}.text-red-400{--tw-text-opacity:1;color:rgb(248 113 113 / var(--tw-text-opacity, 1))}.text-rose-400{--tw-text-opacity:1;color:rgb(251 113 133 / var(--tw-text-opacity, 1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-transparent{color:transparent}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.placeholder-slate-500::placeholder{--tw-placeholder-opacity:1;color:rgb(100 116 139 / var(--tw-placeholder-opacity, 1))}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--t
+</head>
+<body class="bg-voidbg text-slate-100 antialiased">
+  <div class="max-w-3xl mx-auto px-4 py-8 space-y-6">
+    <header class="bg-panelbg border border-slate-800 rounded-2xl p-5 flex items-center justify-between gap-4">
+      <div>
+        <span class="inline-block text-xs font-semibold px-2.5 py-1 rounded-full bg-pink-500/15 text-pink-300 border border-pink-500/30 mb-2">
+          Live Firebase Realtime
+        </span>
+        <h1 class="text-2xl font-bold text-white">Insta &amp; YouTube Growth Panel</h1>
+        <p class="text-sm text-slate-400 mt-1">Place an order and watch live updates from Firebase.</p>
+      </div>
+      <div class="h-12 w-12 rounded-xl brand-grad shrink-0"></div>
+    </header>
+
+    <section class="bg-panelbg border border-slate-800 rounded-2xl p-5">
+      <h2 class="text-lg font-semibold text-white mb-4">New Growth Order</h2>
+      <form id="orderForm" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Platform</label>
+          <select id="platform" class="w-full rounded-xl bg-cardbg border border-slate-700 px-3.5 py-2.5 text-sm text-white">
+            <option value="Instagram">Instagram</option>
+            <option value="YouTube">YouTube</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Service</label>
+          <select id="service" class="w-full rounded-xl bg-cardbg border border-slate-700 px-3.5 py-2.5 text-sm text-white">
+            <option value="Followers / Subscribers">Followers / Subscribers</option>
+            <option value="Likes">Likes</option>
+            <option value="Views">Views</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Username or Link</label>
+          <input id="target" type="text" required placeholder="@username or video link"
+            class="w-full rounded-xl bg-cardbg border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Quantity</label>
+          <input id="quantity" type="number" min="10" value="500" required
+            class="w-full rounded-xl bg-cardbg border border-slate-700 px-3.5 py-2.5 text-sm text-white" />
+        </div>
+
+        <div class="sm:col-span-2 flex items-center justify-between gap-3 pt-2">
+          <span id="statusMsg" class="text-xs text-slate-400">Ready</span>
+          <button type="submit" class="brand-grad text-white font-semibold text-sm px-5 py-2.5 rounded-xl">
+            Submit Order
+          </button>
+        </div>
+      </form>
+    </section>
+        <section class="bg-panelbg border border-slate-800 rounded-2xl p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-semibold text-white">Live Orders</h2>
+        <span id="orderCount" class="text-xs text-emerald-400 font-medium">0 orders</span>
+      </div>
+      <div id="ordersList" class="space-y-3">
+        <p class="text-sm text-slate-400">Loading orders...</p>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, push, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      databaseURL: "https://insta--growth-default-rtdb.asia-southeast1.firebasedatabase.app"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const ordersRef = ref(db, "orders");
+
+    const form = document.getElementById("orderForm");
+    const statusMsg = document.getElementById("statusMsg");
+    const ordersList = document.getElementById("ordersList");
+    const orderCount = document.getElementById("orderCount");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const targetVal = document.getElementById("target").value.trim();
+      const qtyVal = Number(document.getElementById("quantity").value);
+      if (!targetVal || !qtyVal) return;
+
+      statusMsg.textContent = "Saving order...";
+      statusMsg.className = "text-xs text-amber-300";
+
+      try {
+        await push(ordersRef, {
+          platform: document.getElementById("platform").value,
+          service: document.getElementById("service").value,
+          target: targetVal,
+          quantity: qtyVal,
+          status: "Pending",
+          createdAt: Date.now()
+        });
+        form.reset();
+        document.getElementById("quantity").value = "500";
+        statusMsg.textContent = "Order added!";
+        statusMsg.className = "text-xs text-emerald-400";
+      } catch (err) {
+        statusMsg.textContent = "Firebase error: " + err.message;
+        statusMsg.className = "text-xs text-rose-400";
+      }
+    });
+
+    onValue(ordersRef, (snapshot) => {
+      const data = snapshot.val();
+      if (!data) {
+        ordersList.innerHTML = '<p class="text-sm text-slate-400">No orders yet. Add one above.</p>';
+        orderCount.textContent = "0 orders";
+        return;
+      }
+
+      const items = Object.entries(data)
+        .map(([id, val]) => ({ id, ...val }))
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      orderCount.textContent = `${items.length} order${items.length > 1 ? "s" : ""}`;
+      ordersList.innerHTML = items.map((item) => `
+        <div class="bg-cardbg border border-slate-800 rounded-xl p-3.5 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-sm font-semibold text-white">${item.platform || "Platform"} — ${item.service || "Service"}</p>
+            <p class="text-xs text-slate-400 mt-0.5">${item.target || ""} • Qty: ${item.quantity || 0}</p>
+          </div>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            ${item.status || "Pending"}
+          </span>
+        </div>
+      `).join("");
+    }, (err) => {
+      ordersList.innerHTML = `<p class="text-sm text-rose-400">Could not read database: ${err.message}</p>`;
+    });
+  </script>
+</body>
+  </html>
+  
