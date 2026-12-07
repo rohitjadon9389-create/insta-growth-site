@@ -20,20 +20,24 @@
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, Arial, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); }
-    .wrap { max-width: 860px; margin: 0 auto; padding: 18px 14px 48px; }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 18px 14px 54px; }
     .topbar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
       gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
     }
-    .brand { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
+    .brand { font-size: 20px; font-weight: 800; }
     .sub { font-size: 13px; color: var(--muted); }
-    .broadcast-link {
+    .channel-btn {
       display: inline-block; text-decoration: none; background: var(--surface);
       color: var(--text); border: 1px solid var(--border); padding: 8px 12px;
       border-radius: 8px; font-size: 13px; font-weight: 600;
     }
-    .broadcast-link:hover { border-color: var(--primary); }
-    .tabs { display: flex; gap: 8px; margin: 16px 0; }
+    .user-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 8px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 14px; margin-top: 14px; font-size: 13px;
+    }
+    .tabs { display: flex; gap: 8px; margin: 14px 0; }
     .tab-btn {
       flex: 1; padding: 11px; border: 1px solid var(--border); border-radius: 8px;
       background: var(--surface); color: var(--text); font-weight: 700; cursor: pointer;
@@ -43,7 +47,9 @@
       background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
       padding: 18px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     }
-    h2 { margin: 0 0 10px; font-size: 18px; }
+    h2, h3 { margin: 0 0 10px; }
+    h2 { font-size: 18px; }
+    h3 { font-size: 16px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
     label { display: block; font-size: 13px; font-weight: 600; margin-top: 10px; margin-bottom: 4px; }
@@ -51,145 +57,185 @@
       width: 100%; padding: 10px 11px; border: 1px solid var(--border);
       border-radius: 8px; font-size: 14px; background: #ffffff; color: var(--text);
     }
-    .qr-box {
-      display: flex; flex-wrap: wrap; gap: 16px; align-items: center;
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 10px; padding: 14px; margin-top: 14px;
+    .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .price-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px; margin-top: 12px; display: flex; justify-content: space-between;
+      align-items: center; font-weight: 700;
     }
-    .qr-box img {
-      width: 140px; height: 140px; object-fit: contain;
-      background: #ffffff; border: 1px solid var(--border); border-radius: 8px; padding: 6px;
+    .qr-stage {
+      margin-top: 16px; border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px; background: var(--surface); text-align: center;
+    }
+    /* Passport size ratio (~35mm x 45mm) large QR display */
+    .qr-passport-img {
+      width: 175px;
+      height: 225px;
+      object-fit: contain;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      margin: 8px auto 12px;
+      display: block;
+    }
+    .preview-thumb {
+      max-width: 180px; max-height: 180px; border-radius: 8px;
+      border: 1px solid var(--border); margin-top: 8px; display: none;
     }
     .btn {
       margin-top: 14px; padding: 11px 16px; border: none; border-radius: 8px;
       background: var(--primary); color: #ffffff; font-weight: 700; font-size: 14px; cursor: pointer;
     }
-    .btn:hover { opacity: 0.92; }
     .btn-blue { background: var(--accent); }
-    .btn-light { background: var(--surface); color: var(--text); border: 1px solid var(--border); margin-left: 8px; }
+    .btn-light {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border); margin-left: 8px;
+    }
+    .btn-sm { margin-top: 0; padding: 6px 10px; font-size: 12px; }
     .msg { margin-top: 12px; padding: 10px 12px; border-radius: 8px; font-size: 13px; display: none; }
     .msg.ok { display: block; background: var(--ok-bg); color: var(--ok-text); }
     .msg.err { display: block; background: var(--err-bg); color: var(--err-text); }
     .hidden { display: none; }
     .table-wrap { overflow-x: auto; margin-top: 12px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { border: 1px solid var(--border); padding: 8px; text-align: left; }
+    th, td { border: 1px solid var(--border); padding: 8px; text-align: left; vertical-align: top; }
     th { background: var(--surface); }
+    .ss-img { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="topbar">
       <div>
-        <div class="brand" id="storeTitle">Growth Store</div>
-        <div class="sub">Fast Service • QR Payment • UTR Verification</div>
+        <div class="brand">Growth Store</div>
+        <div class="sub">Instagram & YouTube Growth Services</div>
       </div>
-      <a id="broadcastBtn" class="broadcast-link" href="https://ig.me/j/REPLACE_WITH_YOUR_BROADCAST_LINK" target="_blank" rel="noopener">
-        Join Broadcast Channel
+      <a class="channel-btn" href="https://www.instagram.com/channel/AbZodKA5-0micmpu/" target="_blank" rel="noopener">
+        Instagram Channel
       </a>
     </div>
 
-    <div class="tabs">
-      <button id="tabOrder" class="tab-btn active" onclick="switchTab('order')">Order Form</button>
-      <button id="tabAdmin" class="tab-btn" onclick="switchTab('admin')">Admin Panel</button>
-    </div>
-
-    <!-- ORDER FORM -->
-    <div id="orderSection" class="card">
-      <h2>Place Order</h2>
-      <form id="orderForm">
-        <div class="grid-2">
-          <div>
-            <label>Platform</label>
-            <select id="platform" required>
-              <option value="Instagram">Instagram</option>
-              <option value="YouTube">YouTube</option>
-              <option value="Telegram">Telegram</option>
-              <option value="Other">Other</option>
-            </select>
-          </div>
-          <div>
-            <label>Service</label>
-            <select id="service" onchange="calcAmount()" required>
-              <option value="Followers">Followers</option>
-              <option value="Likes">Likes</option>
-              <option value="Views">Views</option>
-              <option value="Comments">Comments</option>
-            </select>
-          </div>
-        </div>
-
-        <label>Profile / Post / Video Link</label>
-        <input type="url" id="link" placeholder="https://instagram.com/yourprofile" required />
-
-        <div class="grid-2">
-          <div>
-            <label>Quantity</label>
-            <input type="number" id="quantity" min="1" value="100" oninput="calcAmount()" required />
-          </div>
-          <div>
-            <label>Amount (INR)</label>
-            <input type="number" id="amount" min="1" step="any" required />
-          </div>
-        </div>
-
-        <div class="qr-box">
-          <img id="qrImage" src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=upi://pay?pa=yourupi@bank&pn=GrowthStore" alt="Payment QR Code" />
-          <div>
-            <div style="font-weight:700;font-size:14px;">Scan QR & Pay Exact Amount</div>
-            <div class="sub" id="upiText">UPI ID: yourupi@bank</div>
-            <div class="sub" style="margin-top:4px;">Payment ke baad 12-digit UTR number neeche daalein.</div>
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div>
-            <label>UTR / Transaction ID</label>
-            <input type="text" id="utr" minlength="6" placeholder="e.g. 412345678901" required />
-          </div>
-          <div>
-            <label>Payment Screenshot Link / Note (Optional)</label>
-            <input type="text" id="screenshot" placeholder="Drive/image link or note" />
-          </div>
-        </div>
-
-        <button type="submit" class="btn btn-blue" id="submitBtn">Submit Order</button>
+    <!-- STEP 0: USERNAME GATE -->
+    <div id="usernameGate" class="card" style="margin-top: 16px;">
+      <h2>Pehle Apna Username Save Karein</h2>
+      <p class="sub">Aage badhne aur order karne ke liye apna username daal kar save karein.</p>
+      <form id="usernameForm">
+        <label>Username</label>
+        <input type="text" id="gateUsername" placeholder="e.g. @rohit_user ya rohit123" required />
+        <button type="submit" class="btn btn-blue">Save Username & Continue</button>
       </form>
-      <div id="orderMsg" class="msg"></div>
+      <div id="gateMsg" class="msg"></div>
     </div>
 
-    <!-- ADMIN PANEL -->
-    <div id="adminSection" class="card hidden">
-      <h2>Admin Panel</h2>
-      <div id="pinBox">
-        <label>Enter Admin PIN</label>
-        <input type="password" id="adminPin" maxlength="8" placeholder="Enter PIN" />
-        <button type="button" class="btn" onclick="unlockAdmin()">Unlock</button>
-        <div id="pinMsg" class="msg"></div>
+    <!-- MAIN APP AFTER USERNAME SAVED -->
+    <div id="mainApp" class="hidden">
+      <div class="user-bar">
+        <div>Saved Username: <strong id="activeUserLabel"></strong></div>
+        <button type="button" class="btn btn-light btn-sm" onclick="changeUsername()">Change Username</button>
       </div>
 
-      <div id="adminBox" class="hidden">
-        <button type="button" class="btn btn-blue" onclick="loadOrders()">Refresh Orders</button>
-        <button type="button" class="btn btn-light" onclick="lockAdmin()">Lock</button>
-        <div id="adminMsg" class="msg"></div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Platform</th>
-                <th>Service</th>
-                <th>Link</th>
-                <th>Qty</th>
-                <th>Amount</th>
-                <th>UTR</th>
-                <th>Screenshot</th>
-                <th>Status</th>
-                <th>Save</th>
-              </tr>
-            </thead>
-            <tbody id="ordersBody"></tbody>
-          </table>
+      <div class="tabs">
+        <button id="tabOrder" class="tab-btn active" onclick="switchTab('order')">Order Form</button>
+        <button id="tabAdmin" class="tab-btn" onclick="switchTab('admin')">Admin Panel</button>
+      </div>
+
+      <!-- ORDER SECTION -->
+      <div id="orderSection" class="card">
+        <h2>Create Order</h2>
+        <form id="orderForm">
+          <div class="grid-2">
+            <div>
+              <label>Platform</label>
+              <select id="platform" onchange="syncServices()" required>
+                <option value="Instagram">Instagram</option>
+                <option value="YouTube">YouTube</option>
+              </select>
+            </div>
+            <div>
+              <label>Service</label>
+              <select id="service" onchange="onServiceOrQtyChange()" required></select>
+            </div>
+          </div>
+
+          <label>Target Link (Profile / Post / Reel / Video)</label>
+          <input type="url" id="link" placeholder="https://..." required />
+
+          <label>Quantity</label>
+          <input type="number" id="quantity" min="1" step="1" onchange="onServiceOrQtyChange()" oninput="onServiceOrQtyChange()" required />
+          <div id="minHint" class="hint"></div>
+
+          <div class="price-box">
+            <span>Total Amount</span>
+            <span id="amountDisplay">₹0</span>
+          </div>
+          <input type="hidden" id="amount" value="0" />
+
+          <button type="submit" class="btn btn-blue" id="proceedQrBtn">Order & Show QR Code</button>
+        </form>
+        <div id="orderStep1Msg" class="msg"></div>
+
+        <!-- QR & PAYMENT VERIFICATION STAGE (SHOWN ONLY AFTER ORDER STEP 1) -->
+        <div id="qrPaymentStage" class="qr-stage hidden">
+          <h3>QR Code Scan Karein & Payment Details Bharein</h3>
+          <img id="qrCodePhoto" class="qr-passport-img" src="qr.jpg" alt="Payment QR Code" />
+          <div class="sub" style="margin-bottom: 12px;">
+            Payable Amount: <strong id="qrPayAmount">₹0</strong> | User: <strong id="qrUserName"></strong>
+          </div>
+
+          <div class="grid-2" style="text-align: left;">
+            <div>
+              <label>UTR Number</label>
+              <input type="text" id="utrInput" placeholder="Enter UTR number" required />
+            </div>
+            <div>
+              <label>Payment Screenshot</label>
+              <input type="file" id="screenshotFile" accept="image/*" onchange="handleScreenshotFile(this)" required />
+            </div>
+          </div>
+          <img id="screenshotPreview" class="preview-thumb" alt="Screenshot Preview" />
+
+          <div style="text-align: center;">
+            <button type="button" class="btn btn-blue" id="finalSubmitBtn" onclick="submitFinalOrder()">
+              Submit UTR & Screenshot (Start Processing)
+            </button>
+          </div>
+          <div id="orderFinalMsg" class="msg"></div>
+        </div>
+      </div>
+
+      <!-- ADMIN PANEL -->
+      <div id="adminSection" class="card hidden">
+        <h2>Admin Panel</h2>
+        <div id="pinBox">
+          <label>Enter Admin PIN</label>
+          <input type="password" id="adminPin" maxlength="10" placeholder="Enter PIN" />
+          <button type="button" class="btn" onclick="unlockAdmin()">Unlock Panel</button>
+          <div id="pinMsg" class="msg"></div>
+        </div>
+
+        <div id="adminDashboard" class="hidden">
+          <button type="button" class="btn btn-blue" onclick="loadOrders()">Refresh Orders</button>
+          <button type="button" class="btn btn-light" onclick="lockAdmin()">Lock</button>
+          <div id="adminMsg" class="msg"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Username</th>
+                  <th>Platform & Service</th>
+                  <th>Link</th>
+                  <th>Qty</th>
+                  <th>Amount</th>
+                  <th>UTR</th>
+                  <th>Screenshot</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="ordersBody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
@@ -197,26 +243,192 @@
 
   <script>
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx6fpLJpElnd48mHoTveNaPOD7ryt9iSIPb2-6FmXArCtrt0gHtqwdMYlbgORVA4zzW/exec";
-    const ADMIN_PIN = "9389";
+    const ADMIN_PIN = "572732";
 
-    // Apne hisab se rate aur links yahan badal sakte ho (rate per 1000 units)
-    const RATE_PER_1000 = {
-      Followers: 120,
-      Likes: 40,
-      Views: 20,
-      Comments: 150
+    const PRICING = {
+      Instagram: {
+        Views:     { rate: 1,   per: 3000, min: 9001, label: "₹1 / 3k views (Min: 9k se zyada)" },
+        Likes:     { rate: 20,  per: 1000, min: 501,  label: "₹20 / 1k likes (Min: 500 se zyada)" },
+        Comments:  { rate: 100, per: 1000, min: 101,  label: "₹100 / 1k comments (Min: 100 se upar)" },
+        Followers: { rate: 120, per: 1000, min: 1,    label: "₹120 / 1k followers" }
+      },
+      YouTube: {
+        Views:       { rate: 100, per: 1000, min: 1, label: "₹100 / 1k views" },
+        Likes:       { rate: 200, per: 1000, min: 1, label: "₹200 / 1k likes" },
+        Comments:    { rate: 150, per: 1000, min: 1, label: "₹150 / 1k comments" },
+        Subscribers: { rate: 50,  per: 1000, min: 1, label: "₹50 / 1k subscribers" }
+      }
     };
 
+    let savedUsername = localStorage.getItem("growth_saved_username") || "";
+    let pendingOrderDraft = null;
+    let screenshotDataUrl = "";
     let verifiedPin = "";
 
-    function calcAmount() {
-      const svc = document.getElementById("service").value;
-      const qty = parseFloat(document.getElementById("quantity").value) || 0;
-      const rate = RATE_PER_1000[svc] || 50;
-      const calculated = Math.max(1, Math.round((qty / 1000) * rate));
-      document.getElementById("amount").value = calculated;
+    function initUsernameGate() {
+      if (savedUsername) {
+        document.getElementById("usernameGate").classList.add("hidden");
+        document.getElementById("mainApp").classList.remove("hidden");
+        document.getElementById("activeUserLabel").textContent = savedUsername;
+        syncServices();
+      } else {
+        document.getElementById("usernameGate").classList.remove("hidden");
+        document.getElementById("mainApp").classList.add("hidden");
+      }
     }
-    calcAmount();
+
+    document.getElementById("usernameForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const val = document.getElementById("gateUsername").value.trim();
+      if (!val) {
+        showMsg("gateMsg", "Username daalna zaroori hai.", false);
+        return;
+      }
+      savedUsername = val;
+      localStorage.setItem("growth_saved_username", savedUsername);
+      initUsernameGate();
+    });
+
+    function changeUsername() {
+      document.getElementById("gateUsername").value = savedUsername;
+      document.getElementById("mainApp").classList.add("hidden");
+      document.getElementById("usernameGate").classList.remove("hidden");
+    }
+
+    function syncServices() {
+      const platform = document.getElementById("platform").value;
+      const serviceSel = document.getElementById("service");
+      const services = Object.keys(PRICING[platform]);
+      serviceSel.innerHTML = services.map(s => `<option value="${s}">${s}</option>`).join("");
+      const firstRule = PRICING[platform][services[0]];
+      document.getElementById("quantity").value = firstRule.min > 1 ? firstRule.min : 1000;
+      onServiceOrQtyChange();
+    }
+
+    function onServiceOrQtyChange() {
+      const platform = document.getElementById("platform").value;
+      const service = document.getElementById("service").value;
+      const rule = PRICING[platform][service];
+      const qty = parseInt(document.getElementById("quantity").value, 10) || 0;
+
+      document.getElementById("minHint").textContent =
+        `${rule.label} — Minimum required: ${rule.min}`;
+
+      const rawAmount = (qty / rule.per) * rule.rate;
+      const finalAmount = qty > 0 ? Math.max(1, Math.ceil(rawAmount)) : 0;
+
+      document.getElementById("amount").value = finalAmount;
+      document.getElementById("amountDisplay").textContent = "₹" + finalAmount;
+
+      // Hide QR stage if user edits order details before paying
+      document.getElementById("qrPaymentStage").classList.add("hidden");
+      pendingOrderDraft = null;
+    }
+
+    document.getElementById("orderForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const platform = document.getElementById("platform").value;
+      const service = document.getElementById("service").value;
+      const link = document.getElementById("link").value.trim();
+      const qty = parseInt(document.getElementById("quantity").value, 10) || 0;
+      const rule = PRICING[platform][service];
+
+      if (qty < rule.min) {
+        showMsg("orderStep1Msg", `${platform} ${service} ke liye minimum quantity ${rule.min} honi chahiye.`, false);
+        return;
+      }
+
+      const amount = parseInt(document.getElementById("amount").value, 10) || 0;
+      pendingOrderDraft = {
+        username: savedUsername,
+        platform,
+        service,
+        link,
+        quantity: qty,
+        amount
+      };
+
+      showMsg("orderStep1Msg", "Order details ready hain. QR scan karke UTR aur screenshot submit karein.", true);
+      document.getElementById("qrPayAmount").textContent = "₹" + amount;
+      document.getElementById("qrUserName").textContent = savedUsername;
+      document.getElementById("utrInput").value = "";
+      document.getElementById("screenshotFile").value = "";
+      screenshotDataUrl = "";
+      document.getElementById("screenshotPreview").style.display = "none";
+      document.getElementById("orderFinalMsg").style.display = "none";
+      document.getElementById("qrPaymentStage").classList.remove("hidden");
+    });
+
+    function handleScreenshotFile(input) {
+      const file = input.files && input.files[0];
+      if (!file) {
+        screenshotDataUrl = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        screenshotDataUrl = ev.target.result;
+        const img = document.getElementById("screenshotPreview");
+        img.src = screenshotDataUrl;
+        img.style.display = "block";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function submitFinalOrder() {
+      if (!pendingOrderDraft) {
+        showMsg("orderFinalMsg", "Pehle upar order details bharein.", false);
+        return;
+      }
+      const utr = document.getElementById("utrInput").value.trim();
+      if (!utr) {
+        showMsg("orderFinalMsg", "UTR number daalna zaroori hai.", false);
+        return;
+      }
+      if (!screenshotDataUrl) {
+        showMsg("orderFinalMsg", "Payment screenshot upload karna zaroori hai.", false);
+        return;
+      }
+
+      const btn = document.getElementById("finalSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "Submitting...";
+
+      const payload = {
+        action: "createOrder",
+        username: pendingOrderDraft.username,
+        platform: pendingOrderDraft.platform,
+        service: pendingOrderDraft.service,
+        // Link ke saath username bhi clear format mein bheja gaya hai
+        link: `${pendingOrderDraft.link} | User: ${pendingOrderDraft.username}`,
+        quantity: pendingOrderDraft.quantity,
+        amount: pendingOrderDraft.amount,
+        utr: utr,
+        screenshot: screenshotDataUrl,
+        status: "In Progress"
+      };
+
+      try {
+        const res = await fetch(WEB_APP_URL, {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.ok) {
+          showMsg("orderFinalMsg", `Order #${data.id || ""} ab In Progress mein chala gaya hai!`, true);
+          pendingOrderDraft = null;
+          document.getElementById("orderForm").reset();
+          syncServices();
+        } else {
+          showMsg("orderFinalMsg", data.error || "Order submit nahi ho paya.", false);
+        }
+      } catch (err) {
+        showMsg("orderFinalMsg", "Network error: " + err.message, false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Submit UTR & Screenshot (Start Processing)";
+      }
+    }
 
     function switchTab(tab) {
       const isOrder = tab === "order";
@@ -232,51 +444,6 @@
       el.className = "msg " + (ok ? "ok" : "err");
     }
 
-    document.getElementById("orderForm").addEventListener("submit", async function (e) {
-      e.preventDefault();
-      const utrVal = document.getElementById("utr").value.trim();
-      if (!utrVal) {
-        showMsg("orderMsg", "UTR number daalna zaroori hai.", false);
-        return;
-      }
-
-      const btn = document.getElementById("submitBtn");
-      btn.disabled = true;
-      btn.textContent = "Submitting...";
-
-      const payload = {
-        action: "createOrder",
-        platform: document.getElementById("platform").value.trim(),
-        service: document.getElementById("service").value.trim(),
-        link: document.getElementById("link").value.trim(),
-        quantity: document.getElementById("quantity").value.trim(),
-        amount: document.getElementById("amount").value.trim(),
-        utr: utrVal,
-        screenshot: document.getElementById("screenshot").value.trim(),
-        status: "Pending"
-      };
-
-      try {
-        const res = await fetch(WEB_APP_URL, {
-          method: "POST",
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        if (data.ok) {
-          showMsg("orderMsg", "Order submit ho gaya! ID: " + (data.id || "Saved"), true);
-          document.getElementById("orderForm").reset();
-          calcAmount();
-        } else {
-          showMsg("orderMsg", data.error || "Order save nahi ho paya.", false);
-        }
-      } catch (err) {
-        showMsg("orderMsg", "Network error: " + err.message, false);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Submit Order";
-      }
-    });
-
     function unlockAdmin() {
       const pin = document.getElementById("adminPin").value.trim();
       if (pin !== ADMIN_PIN) {
@@ -285,14 +452,14 @@
       }
       verifiedPin = pin;
       document.getElementById("pinBox").classList.add("hidden");
-      document.getElementById("adminBox").classList.remove("hidden");
+      document.getElementById("adminDashboard").classList.remove("hidden");
       loadOrders();
     }
 
     function lockAdmin() {
       verifiedPin = "";
       document.getElementById("adminPin").value = "";
-      document.getElementById("adminBox").classList.add("hidden");
+      document.getElementById("adminDashboard").classList.add("hidden");
       document.getElementById("pinBox").classList.remove("hidden");
     }
 
@@ -312,72 +479,18 @@
       }
     }
 
-    function renderOrders(orders) {
-      const tbody = document.getElementById("ordersBody");
-      tbody.innerHTML = "";
-      if (!orders.length) {
-        tbody.innerHTML = `<tr><td colspan="10">Koi order nahi mila.</td></tr>`;
-        return;
+    function extractUsernameAndCleanLink(rawLink, explicitUser) {
+      if (explicitUser) return { user: explicitUser, cleanLink: rawLink };
+      const str = String(rawLink || "");
+      const marker = " | User: ";
+      const idx = str.indexOf(marker);
+      if (idx !== -1) {
+        return {
+          cleanLink: str.slice(0, idx),
+          user: str.slice(idx + marker.length)
+        };
       }
-      orders.forEach(o => {
-        const st = o.status || "Pending";
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${esc(o.id || "")}</td>
-          <td>${esc(o.platform || "")}</td>
-          <td>${esc(o.service || "")}</td>
-          <td><a href="${escAttr(o.link || "#")}" target="_blank" rel="noopener">Open</a></td>
-          <td>${esc(o.quantity || "")}</td>
-          <td>${esc(o.amount || "")}</td>
-          <td>${esc(o.utr || "")}</td>
-          <td>${esc(o.screenshot || "")}</td>
-          <td>
-            <select id="st_${escAttr(o.id || "")}">
-              <option value="Pending" ${st === "Pending" ? "selected" : ""}>Pending</option>
-              <option value="In Progress" ${st === "In Progress" ? "selected" : ""}>In Progress</option>
-              <option value="Completed" ${st === "Completed" ? "selected" : ""}>Completed</option>
-              <option value="Cancelled" ${st === "Cancelled" ? "selected" : ""}>Cancelled</option>
-            </select>
-          </td>
-          <td><button class="btn" style="margin-top:0;padding:6px 10px;" onclick="updateStatus('${escJs(o.id || "")}')">Save</button></td>
-        `;
-        tbody.appendChild(tr);
-      });
+      return { user: "-", cleanLink: str };
     }
 
-    async function updateStatus(orderId) {
-      const sel = document.getElementById("st_" + orderId);
-      const newStatus = sel ? sel.value : "Completed";
-      try {
-        const res = await fetch(WEB_APP_URL, {
-          method: "POST",
-          body: JSON.stringify({
-            action: "updateStatus",
-            pin: verifiedPin,
-            id: orderId,
-            status: newStatus
-          })
-        });
-        const data = await res.json();
-        if (data.ok) {
-          showMsg("adminMsg", `Order ${orderId} -> ${newStatus}`, true);
-          loadOrders();
-        } else {
-          showMsg("adminMsg", data.error || "Update failed.", false);
-        }
-      } catch (err) {
-        showMsg("adminMsg", "Error: " + err.message, false);
-      }
-    }
-
-    function esc(s) {
-      return String(s).replace(/[&<>"']/g, m => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
-    }
-    function escAttr(s) { return String(s).replace(/"/g, "&quot;"); }
-    function escJs(s) { return String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'"); }
-  </script>
-</body>
-  </html>
-  
+    function renderScre
