@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Growth Store — Order & Admin</title>
+  <title>Growth Store — Wallet Top-Up & Orders</title>
   <style>
     :root {
       --bg: #ffffff;
@@ -20,7 +20,7 @@
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, Arial, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); }
-    .wrap { max-width: 900px; margin: 0 auto; padding: 18px 14px 54px; }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 18px 14px 56px; }
     .topbar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
       gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
@@ -34,8 +34,12 @@
     }
     .user-bar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 8px; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 10px; padding: 10px 14px; margin-top: 14px; font-size: 13px;
+      gap: 10px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 14px; margin-top: 14px; font-size: 13px;
+    }
+    .wallet-pill {
+      background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
+      padding: 6px 10px; border-radius: 8px; font-weight: 700;
     }
     .tabs { display: flex; gap: 8px; margin: 14px 0; }
     .tab-btn {
@@ -75,7 +79,7 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 8px;
-      margin: 8px auto 12px;
+      margin: 10px auto 12px;
       display: block;
     }
     .preview-thumb {
@@ -107,7 +111,7 @@
     <div class="topbar">
       <div>
         <div class="brand">Growth Store</div>
-        <div class="sub">Instagram & YouTube Growth Services</div>
+        <div class="sub">Top-Up Wallet • 6 Hours Approval • Instant Order</div>
       </div>
       <a class="channel-btn" href="https://www.instagram.com/channel/AbZodKA5-0micmpu/" target="_blank" rel="noopener">
         Instagram Channel
@@ -116,7 +120,7 @@
 
     <div id="usernameGate" class="card" style="margin-top: 16px;">
       <h2>Pehle Apna Username Save Karein</h2>
-      <p class="sub">Aage badhne aur order karne ke liye apna username daal kar save karein.</p>
+      <p class="sub">Top-up aur order karne ke liye apna username daal kar save karein.</p>
       <form id="usernameForm">
         <label>Username</label>
         <input type="text" id="gateUsername" placeholder="e.g. rohit123" required />
@@ -127,17 +131,65 @@
 
     <div id="mainApp" class="hidden">
       <div class="user-bar">
-        <div>Saved Username: <strong id="activeUserLabel"></strong></div>
-        <button type="button" class="btn btn-light btn-sm" onclick="changeUsername()">Change Username</button>
+        <div>User: <strong id="activeUserLabel"></strong></div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="wallet-pill">Wallet Balance: <span id="walletBalanceText">₹0</span></span>
+          <button type="button" class="btn btn-light btn-sm" onclick="changeUsername()">Change User</button>
+        </div>
       </div>
 
       <div class="tabs">
-        <button id="tabOrder" class="tab-btn active" onclick="switchTab('order')">Order Form</button>
+        <button id="tabTopup" class="tab-btn active" onclick="switchTab('topup')">Top-Up Wallet</button>
+        <button id="tabOrder" class="tab-btn" onclick="switchTab('order')">Place Order</button>
         <button id="tabAdmin" class="tab-btn" onclick="switchTab('admin')">Admin Panel</button>
       </div>
 
-      <div id="orderSection" class="card">
-        <h2>Create Order</h2>
+      <div id="topupSection" class="card">
+        <h2>Wallet Top-Up</h2>
+        <p class="sub">Pehle top-up amount daalein, QR scan karke payment karein, phir UTR aur screenshot bhejein. Top-up <strong>Pending</strong> mein jayega aur <strong>6 ghante ke andar</strong> complete ho jayega.</p>
+
+        <form id="topupAmountForm">
+          <label>Top-Up Amount (₹)</label>
+          <input type="number" id="topupAmount" min="1" step="1" value="100" required />
+          <button type="submit" class="btn btn-blue">Show QR Code for Top-Up</button>
+        </form>
+        <div id="topupStep1Msg" class="msg"></div>
+
+        <div id="topupQrStage" class="qr-stage hidden">
+          <h3>QR Code Scan Karein</h3>
+          <img class="qr-passport-img" src="./qr.jpg" alt="Payment QR Code" onerror="handleQrError(this)" />
+          <div id="qrMissingNote" class="hint hidden" style="color:#991b1b;">
+            Repo mein qr.jpg file upload karein taaki QR image dikhe.
+          </div>
+          <div class="sub" style="margin-bottom:12px;">
+            Top-Up Amount: <strong id="qrTopupAmtText">₹0</strong> | User: <strong id="qrTopupUserText"></strong><br />
+            Status: <strong>Pending</strong> (6 ghante ke andar complete hoga)
+          </div>
+
+          <div class="grid-2" style="text-align:left;">
+            <div>
+              <label>UTR Number</label>
+              <input type="text" id="topupUtr" placeholder="Enter UTR number" required />
+            </div>
+            <div>
+              <label>Payment Screenshot</label>
+              <input type="file" id="topupSsFile" accept="image/*" onchange="handleTopupSs(this)" required />
+            </div>
+          </div>
+          <img id="topupSsPreview" class="preview-thumb" alt="Screenshot Preview" />
+
+          <div style="text-align:center;">
+            <button type="button" class="btn btn-blue" id="submitTopupBtn" onclick="submitTopupRequest()">
+              Submit Top-Up (Pending — Within 6 Hours)
+            </button>
+          </div>
+          <div id="topupFinalMsg" class="msg"></div>
+        </div>
+                </div>
+                      <div id="orderSection" class="card hidden">
+        <h2>Place Order</h2>
+        <p class="sub">Top-up balance se order lagayein (ya order details bhej kar record karein).</p>
+
         <form id="orderForm">
           <div class="grid-2">
             <div>
@@ -161,43 +213,17 @@
           <div id="minHint" class="hint"></div>
 
           <div class="price-box">
-            <span>Total Amount</span>
+            <span>Order Amount</span>
             <span id="amountDisplay">₹0</span>
           </div>
           <input type="hidden" id="amount" value="0" />
 
-          <button type="submit" class="btn btn-blue" id="proceedQrBtn">Order & Show QR Code</button>
+          <button type="submit" class="btn btn-blue" id="placeOrderBtn">Place Order</button>
         </form>
-        <div id="orderStep1Msg" class="msg"></div>
-
-        <div id="qrPaymentStage" class="qr-stage hidden">
-          <h3>QR Code Scan Karein & Payment Details Bharein</h3>
-          <img id="qrCodePhoto" class="qr-passport-img" src="qr.jpg" alt="Payment QR Code" />
-          <div class="sub" style="margin-bottom: 12px;">
-            Payable Amount: <strong id="qrPayAmount">₹0</strong> | User: <strong id="qrUserName"></strong>
-          </div>
-
-          <div class="grid-2" style="text-align: left;">
-            <div>
-              <label>UTR Number</label>
-              <input type="text" id="utrInput" placeholder="Enter UTR number" required />
-            </div>
-            <div>
-              <label>Payment Screenshot</label>
-              <input type="file" id="screenshotFile" accept="image/*" onchange="handleScreenshotFile(this)" required />
-            </div>
-          </div>
-          <img id="screenshotPreview" class="preview-thumb" alt="Screenshot Preview" />
-
-          <div style="text-align: center;">
-            <button type="button" class="btn btn-blue" id="finalSubmitBtn" onclick="submitFinalOrder()">
-              Submit UTR & Screenshot (Start Processing)
-            </button>
-          </div>
-          <div id="orderFinalMsg" class="msg"></div>
-        </div>
+        <div id="orderMsg" class="msg"></div>
       </div>
-            <div id="adminSection" class="card hidden">
+
+      <div id="adminSection" class="card hidden">
         <h2>Admin Panel</h2>
         <div id="pinBox">
           <label>Enter Admin PIN</label>
@@ -207,7 +233,7 @@
         </div>
 
         <div id="adminDashboard" class="hidden">
-          <button type="button" class="btn btn-blue" onclick="loadOrders()">Refresh Orders</button>
+          <button type="button" class="btn btn-blue" onclick="loadOrders()">Refresh Records</button>
           <button type="button" class="btn btn-light" onclick="lockAdmin()">Lock</button>
           <div id="adminMsg" class="msg"></div>
           <div class="table-wrap">
@@ -216,8 +242,8 @@
                 <tr>
                   <th>ID</th>
                   <th>Username</th>
-                  <th>Platform & Service</th>
-                  <th>Link</th>
+                  <th>Type & Service</th>
+                  <th>Link / Info</th>
                   <th>Qty</th>
                   <th>Amount</th>
                   <th>UTR</th>
@@ -254,15 +280,42 @@
     };
 
     let savedUsername = "";
-    let pendingOrderDraft = null;
-    let screenshotDataUrl = "";
+    let walletBalance = 0;
+    let pendingTopupAmt = 0;
+    let topupSsData = "";
+    let topupSsName = "";
     let verifiedPin = "";
+
+    function walletKey() {
+      return "growth_wallet_" + (savedUsername || "guest").toLowerCase();
+    }
+
+    function loadWalletBalance() {
+      try {
+        walletBalance = parseInt(localStorage.getItem(walletKey()) || "0", 10) || 0;
+      } catch (_) {
+        walletBalance = 0;
+      }
+      document.getElementById("walletBalanceText").textContent = "₹" + walletBalance;
+    }
+
+    function saveWalletBalance(val) {
+      walletBalance = Math.max(0, parseInt(val, 10) || 0);
+      try { localStorage.setItem(walletKey(), String(walletBalance)); } catch (_) {}
+      document.getElementById("walletBalanceText").textContent = "₹" + walletBalance;
+    }
+
+    function handleQrError(img) {
+      img.style.display = "none";
+      document.getElementById("qrMissingNote").classList.remove("hidden");
+    }
 
     function initUsernameGate() {
       if (savedUsername) {
         document.getElementById("usernameGate").classList.add("hidden");
         document.getElementById("mainApp").classList.remove("hidden");
         document.getElementById("activeUserLabel").textContent = savedUsername;
+        loadWalletBalance();
         syncServices();
       } else {
         document.getElementById("usernameGate").classList.remove("hidden");
@@ -278,7 +331,6 @@
         return;
       }
       savedUsername = val;
-      try { localStorage.setItem("growth_saved_username", savedUsername); } catch (_) {}
       initUsernameGate();
     });
 
@@ -286,6 +338,140 @@
       document.getElementById("gateUsername").value = savedUsername;
       document.getElementById("mainApp").classList.add("hidden");
       document.getElementById("usernameGate").classList.remove("hidden");
+    }
+
+    function switchTab(tab) {
+      const isTopup = tab === "topup";
+      const isOrder = tab === "order";
+      const isAdmin = tab === "admin";
+
+      document.getElementById("tabTopup").classList.toggle("active", isTopup);
+      document.getElementById("tabOrder").classList.toggle("active", isOrder);
+      document.getElementById("tabAdmin").classList.toggle("active", isAdmin);
+
+      document.getElementById("topupSection").classList.toggle("hidden", !isTopup);
+      document.getElementById("orderSection").classList.toggle("hidden", !isOrder);
+      document.getElementById("adminSection").classList.toggle("hidden", !isAdmin);
+    }
+
+    document.getElementById("topupAmountForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const amt = parseInt(document.getElementById("topupAmount").value, 10) || 0;
+      if (amt < 1) {
+        showMsg("topupStep1Msg", "Kam se kam ₹1 top-up amount daalein.", false);
+        return;
+      }
+      pendingTopupAmt = amt;
+      document.getElementById("qrTopupAmtText").textContent = "₹" + amt;
+      document.getElementById("qrTopupUserText").textContent = savedUsername;
+      document.getElementById("topupUtr").value = "";
+      document.getElementById("topupSsFile").value = "";
+      topupSsData = "";
+      topupSsName = "";
+      document.getElementById("topupSsPreview").style.display = "none";
+      document.getElementById("topupFinalMsg").style.display = "none";
+      document.getElementById("topupQrStage").classList.remove("hidden");
+      showMsg("topupStep1Msg", "QR code khul gaya hai. Payment karke UTR aur screenshot submit karein.", true);
+    });
+
+    function handleTopupSs(input) {
+      const file = input.files && input.files[0];
+      if (!file) {
+        topupSsData = "";
+        topupSsName = "";
+        return;
+      }
+      topupSsName = file.name || "topup_ss.jpg";
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        topupSsData = ev.target.result;
+        const img = document.getElementById("topupSsPreview");
+        img.src = topupSsData;
+        img.style.display = "block";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function postToSheet(payload) {
+      try {
+        const res = await fetch(WEB_APP_URL, {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
+        const text = await res.text();
+        try {
+          const data = JSON.parse(text);
+          if (data && data.ok === false) {
+            throw new Error(data.error || "Save nahi ho paya.");
+          }
+          return { ok: true, id: data.id || "" };
+        } catch (_) {
+          return { ok: true, id: "" };
+        }
+      } catch (_) {
+        const fallbackPayload = Object.assign({}, payload);
+        if (typeof fallbackPayload.screenshot === "string" && fallbackPayload.screenshot.length > 40000) {
+          fallbackPayload.screenshot = topupSsName || "Uploaded";
+        }
+        await fetch(WEB_APP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          body: JSON.stringify(fallbackPayload)
+        });
+        return { ok: true, id: "" };
+      }
+    }
+
+    async function submitTopupRequest() {
+      if (pendingTopupAmt < 1) {
+        showMsg("topupFinalMsg", "Pehle top-up amount daal kar QR dikhayein.", false);
+        return;
+      }
+      const utr = document.getElementById("topupUtr").value.trim();
+      if (!utr) {
+        showMsg("topupFinalMsg", "UTR number daalna zaroori hai.", false);
+        return;
+      }
+      if (!topupSsData) {
+        showMsg("topupFinalMsg", "Payment screenshot upload karna zaroori hai.", false);
+        return;
+      }
+
+      const btn = document.getElementById("submitTopupBtn");
+      btn.disabled = true;
+      btn.textContent = "Submitting...";
+
+      const payload = {
+        action: "createOrder",
+        username: savedUsername,
+        platform: "Wallet Top-Up",
+        service: "Top-Up (6h Approval)",
+        link: `TopUp | User: ${savedUsername} | ETA: 6 Hours`,
+        quantity: 1,
+        amount: pendingTopupAmt,
+        utr: utr,
+        screenshot: topupSsData.length < 45000 ? topupSsData : (topupSsName || "Uploaded"),
+        status: "Pending"
+      };
+
+      try {
+        const res = await postToSheet(payload);
+        if (res.ok) {
+          showMsg(
+            "topupFinalMsg",
+            `Top-Up ₹${pendingTopupAmt} Pending mein submit ho gaya! 6 ghante ke andar complete kar diya jayega.`,
+            true
+          );
+          pendingTopupAmt = 0;
+          document.getElementById("topupAmountForm").reset();
+          document.getElementById("topupQrStage").classList.add("hidden");
+        }
+      } catch (err) {
+        showMsg("topupFinalMsg", "Error: " + err.message, false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Submit Top-Up (Pending — Within 6 Hours)";
+      }
     }
 
     function syncServices() {
@@ -312,12 +498,9 @@
 
       document.getElementById("amount").value = finalAmount;
       document.getElementById("amountDisplay").textContent = "₹" + finalAmount;
-
-      document.getElementById("qrPaymentStage").classList.add("hidden");
-      pendingOrderDraft = null;
     }
 
-    document.getElementById("orderForm").addEventListener("submit", function (e) {
+    document.getElementById("orderForm").addEventListener("submit", async function (e) {
       e.preventDefault();
       const platform = document.getElementById("platform").value;
       const service = document.getElementById("service").value;
@@ -326,108 +509,52 @@
       const rule = PRICING[platform][service];
 
       if (qty < rule.min) {
-        showMsg("orderStep1Msg", `${platform} ${service} ke liye minimum quantity ${rule.min} honi chahiye.`, false);
+        showMsg("orderMsg", `${platform} ${service} ke liye minimum quantity ${rule.min} honi chahiye.`, false);
         return;
       }
 
       const amount = parseInt(document.getElementById("amount").value, 10) || 0;
-      pendingOrderDraft = {
-        username: savedUsername,
-        platform,
-        service,
-        link,
-        quantity: qty,
-        amount
-      };
-
-      showMsg("orderStep1Msg", "Order details ready hain. QR scan karke UTR aur screenshot submit karein.", true);
-      document.getElementById("qrPayAmount").textContent = "₹" + amount;
-      document.getElementById("qrUserName").textContent = savedUsername;
-      document.getElementById("utrInput").value = "";
-      document.getElementById("screenshotFile").value = "";
-      screenshotDataUrl = "";
-      document.getElementById("screenshotPreview").style.display = "none";
-      document.getElementById("orderFinalMsg").style.display = "none";
-      document.getElementById("qrPaymentStage").classList.remove("hidden");
-    });
-
-    function handleScreenshotFile(input) {
-      const file = input.files && input.files[0];
-      if (!file) {
-        screenshotDataUrl = "";
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = function (ev) {
-        screenshotDataUrl = ev.target.result;
-        const img = document.getElementById("screenshotPreview");
-        img.src = screenshotDataUrl;
-        img.style.display = "block";
-      };
-      reader.readAsDataURL(file);
-    }
-
-    async function submitFinalOrder() {
-      if (!pendingOrderDraft) {
-        showMsg("orderFinalMsg", "Pehle upar order details bharein.", false);
-        return;
-      }
-      const utr = document.getElementById("utrInput").value.trim();
-      if (!utr) {
-        showMsg("orderFinalMsg", "UTR number daalna zaroori hai.", false);
-        return;
-      }
-      if (!screenshotDataUrl) {
-        showMsg("orderFinalMsg", "Payment screenshot upload karna zaroori hai.", false);
+      if (walletBalance < amount) {
+        showMsg(
+          "orderMsg",
+          `Wallet balance kam hai (Available: ₹${walletBalance}, Required: ₹${amount}). Pehle Top-Up Wallet tab se paise jodein.`,
+          false
+        );
         return;
       }
 
-      const btn = document.getElementById("finalSubmitBtn");
+      const btn = document.getElementById("placeOrderBtn");
       btn.disabled = true;
-      btn.textContent = "Submitting...";
+      btn.textContent = "Placing Order...";
 
       const payload = {
         action: "createOrder",
-        username: pendingOrderDraft.username,
-        platform: pendingOrderDraft.platform,
-        service: pendingOrderDraft.service,
-        link: `${pendingOrderDraft.link} | User: ${pendingOrderDraft.username}`,
-        quantity: pendingOrderDraft.quantity,
-        amount: pendingOrderDraft.amount,
-        utr: utr,
-        screenshot: screenshotDataUrl,
+        username: savedUsername,
+        platform: platform,
+        service: service,
+        link: `${link} | User: ${savedUsername}`,
+        quantity: qty,
+        amount: amount,
+        utr: "WALLET",
+        screenshot: "Wallet Balance",
         status: "In Progress"
       };
 
       try {
-        const res = await fetch(WEB_APP_URL, {
-          method: "POST",
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        if (data.ok) {
-          showMsg("orderFinalMsg", `Order #${data.id || ""} ab In Progress mein chala gaya hai!`, true);
-          pendingOrderDraft = null;
+        const res = await postToSheet(payload);
+        if (res.ok) {
+          saveWalletBalance(walletBalance - amount);
+          showMsg("orderMsg", `Order placed (₹${amount} wallet se cut). Status: In Progress.`, true);
           document.getElementById("orderForm").reset();
           syncServices();
-        } else {
-          showMsg("orderFinalMsg", data.error || "Order submit nahi ho paya.", false);
         }
       } catch (err) {
-        showMsg("orderFinalMsg", "Network error: " + err.message, false);
+        showMsg("orderMsg", "Error: " + err.message, false);
       } finally {
         btn.disabled = false;
-        btn.textContent = "Submit UTR & Screenshot (Start Processing)";
+        btn.textContent = "Place Order";
       }
-    }
-
-    function switchTab(tab) {
-      const isOrder = tab === "order";
-      document.getElementById("tabOrder").classList.toggle("active", isOrder);
-      document.getElementById("tabAdmin").classList.toggle("active", !isOrder);
-      document.getElementById("orderSection").classList.toggle("hidden", !isOrder);
-      document.getElementById("adminSection").classList.toggle("hidden", isOrder);
-    }
+    });
 
     function showMsg(id, text, ok) {
       const el = document.getElementById(id);
@@ -455,7 +582,7 @@
     }
 
     async function loadOrders() {
-      showMsg("adminMsg", "Orders load ho rahe hain...", true);
+      showMsg("adminMsg", "Records load ho rahe hain...", true);
       try {
         const res = await fetch(`${WEB_APP_URL}?action=getOrders&pin=${encodeURIComponent(verifiedPin)}`);
         const data = await res.json();
@@ -464,7 +591,7 @@
           return;
         }
         renderOrders(data.orders || []);
-        showMsg("adminMsg", "Orders updated.", true);
+        showMsg("adminMsg", "Records updated.", true);
       } catch (err) {
         showMsg("adminMsg", "Error: " + err.message, false);
       }
@@ -478,7 +605,7 @@
       if (idx !== -1) {
         return {
           cleanLink: str.slice(0, idx),
-          user: str.slice(idx + marker.length)
+          user: str.slice(idx + marker.length).split(" | ")[0]
         };
       }
       return { user: "-", cleanLink: str };
@@ -497,25 +624,31 @@
       const tbody = document.getElementById("ordersBody");
       tbody.innerHTML = "";
       if (!orders.length) {
-        tbody.innerHTML = `<tr><td colspan="10">Koi order nahi mila.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10">Koi record nahi mila.</td></tr>`;
         return;
       }
 
       orders.forEach(o => {
-        const st = o.status || "In Progress";
+        const st = o.status || "Pending";
         const parsed = extractUsernameAndCleanLink(o.link, o.username);
+        const isValidUrl = /^https?:\/\//i.test(parsed.cleanLink);
+        const linkCell = isValidUrl
+          ? `<a href="${escAttr(parsed.cleanLink)}" target="_blank" rel="noopener">Open</a>`
+          : esc(parsed.cleanLink || "-");
+
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td>${esc(o.id || "")}</td>
           <td><strong>${esc(parsed.user)}</strong></td>
           <td>${esc(o.platform || "")} - ${esc(o.service || "")}</td>
-          <td><a href="${escAttr(parsed.cleanLink || "#")}" target="_blank" rel="noopener">Open</a></td>
+          <td>${linkCell}</td>
           <td>${esc(o.quantity || "")}</td>
           <td>₹${esc(o.amount || "")}</td>
           <td><strong>${esc(o.utr || "")}</strong></td>
           <td>${renderScreenshotCell(o.screenshot)}</td>
           <td>
             <select id="st_${escAttr(o.id || "")}">
+              <option value="Pending" ${st === "Pending" ? "selected" : ""}>Pending</option>
               <option value="In Progress" ${st === "In Progress" ? "selected" : ""}>In Progress</option>
               <option value="Completed" ${st === "Completed" ? "selected" : ""}>Completed</option>
               <option value="Cancelled" ${st === "Cancelled" ? "selected" : ""}>Cancelled</option>
@@ -531,8 +664,9 @@
       const sel = document.getElementById("st_" + orderId);
       const newStatus = sel ? sel.value : "Completed";
       try {
-        const res = await fetch(WEB_APP_URL, {
+        await fetch(WEB_APP_URL, {
           method: "POST",
+          mode: "no-cors",
           body: JSON.stringify({
             action: "updateStatus",
             pin: verifiedPin,
@@ -540,13 +674,8 @@
             status: newStatus
           })
         });
-        const data = await res.json();
-        if (data.ok) {
-          showMsg("adminMsg", `Order ${orderId} -> ${newStatus}`, true);
-          loadOrders();
-        } else {
-          showMsg("adminMsg", data.error || "Update failed.", false);
-        }
+        showMsg("adminMsg", `${orderId} -> ${newStatus}`, true);
+        setTimeout(loadOrders, 800);
       } catch (err) {
         showMsg("adminMsg", "Error: " + err.message, false);
       }
