@@ -1,4 +1,66 @@
-<!DOCTYPE html>
+function doGet(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = sheet.getDataRange().getValues();
+  var orders = [];
+  for (var i = 1; i < data.length; i++) {
+    if (!data[i][0]) continue;
+    orders.push({
+      id: data[i][0],
+      platform: data[i][1],
+      service: data[i][2],
+      link: data[i][3],
+      quantity: data[i][4],
+      amount: data[i][5],
+      utr: data[i][6],
+      screenshot: data[i][7],
+      status: data[i][8],
+      createdAt: data[i][9]
+    });
+  }
+  return ContentService.createTextOutput(JSON.stringify(orders))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["ID", "Platform", "Service", "Link", "Quantity", "Amount", "UTR", "Screenshot", "Status", "CreatedAt"]);
+  }
+  var body = JSON.parse(e.postData.contents);
+
+  if (body.action === "create") {
+    var id = "ORD" + Date.now();
+    sheet.appendRow([
+      id,
+      body.platform,
+      body.service,
+      body.link,
+      body.quantity,
+      body.amount,
+      body.utr,
+      body.screenshot,
+      "Processing",
+      body.createdAt
+    ]);
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, id: id }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
+  var data = sheet.getDataRange().getValues();
+  for (var i = 1; i < data.length; i++) {
+    if (String(data[i][0]) === String(body.id)) {
+      if (body.action === "complete") {
+        sheet.getRange(i + 1, 9).setValue("Completed");
+      } else if (body.action === "delete") {
+        sheet.deleteRow(i + 1);
+      }
+      break;
+    }
+  }
+  return ContentService.createTextOutput(JSON.stringify({ ok: true }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+    <!DOCTYPE html>
 <html lang="hi">
 <head>
   <meta charset="UTF-8" />
@@ -13,16 +75,13 @@
       --border: #e5e7eb;
       --primary: #2563eb;
       --primary-dark: #1d4ed8;
-      --accent: #e1306c;
       --success: #16a34a;
-      --warning: #d97706;
       --danger: #dc2626;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); padding: 16px; line-height: 1.5; }
     .container { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
-    .header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
     .badge { display: inline-block; background: #eff6ff; color: var(--primary); font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; margin-bottom: 6px; }
     h1 { font-size: 22px; font-weight: 800; color: var(--text); }
     h2 { font-size: 18px; font-weight: 700; margin-bottom: 12px; }
@@ -55,7 +114,7 @@
     .btn-primary:hover { background: var(--primary-dark); }
     .btn-success { background: var(--success); color: #fff; }
     .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
-    .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 8px; width: auto; }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 8px; width: auto; }
     .qr-wrap {
       text-align: center; background: #f8fafc; border: 1px dashed #cbd5e1;
       border-radius: 14px; padding: 14px; margin-bottom: 14px;
@@ -67,29 +126,43 @@
       font-size: 13px; font-weight: 600; margin-top: 10px; cursor: pointer;
     }
     .order-item {
-      border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; background: #fafafa;
+      border: 1px solid var(--border); border-radius: 12px; padding: 13px; margin-bottom: 12px; background: #fafafa;
     }
-    .order-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
-    .status { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
+    .order-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .status { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
     .st-processing { background: #fef3c7; color: #92400e; }
     .st-completed { background: #dcfce7; color: #166534; }
-    .order-meta { font-size: 13px; color: #374151; word-break: break-all; }
-    .ss-thumb { max-width: 100%; max-height: 180px; border-radius: 8px; margin-top: 8px; border: 1px solid var(--border); }
+    .order-meta { font-size: 13px; color: #374151; display: flex; flex-direction: column; gap: 6px; }
+    .copy-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px;
+    }
+    .copy-text { font-size: 13px; font-weight: 600; color: #111827; word-break: break-all; user-select: all; }
+    .ss-thumb {
+      max-width: 100%; max-height: 220px; border-radius: 10px; margin-top: 6px;
+      border: 1px solid var(--border); cursor: zoom-in; object-fit: contain; background: #fff;
+    }
     .hidden { display: none !important; }
-    .admin-bar { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    .admin-bar { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    /* Fullscreen Screenshot Viewer */
+    .modal {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal img { max-width: 100%; max-height: 82vh; border-radius: 12px; background: #fff; }
+    .modal-close {
+      margin-top: 14px; background: #fff; color: #111; border: none;
+      padding: 10px 22px; border-radius: 999px; font-weight: 700; cursor: pointer;
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <!-- Header -->
     <div class="card">
-      <div class="header">
-        <div>
-          <span class="badge">Fast & Trusted Service</span>
-          <h1>Insta & YouTube Growth Panel</h1>
-          <p class="sub">Apni service chunein, QR scan karke payment karein aur order track karein.</p>
-        </div>
-      </div>
+      <span class="badge">Fast & Trusted Service</span>
+      <h1>Insta & YouTube Growth Panel</h1>
+      <p class="sub">Apni service chunein, QR scan karke payment karein aur order track karein.</p>
       <a class="ig-btn" href="https://www.instagram.com/channel/AbZodKA5-0micmpu/" target="_blank" rel="noopener">
         Join Official Instagram Channel (Updates & Support)
       </a>
@@ -113,8 +186,8 @@
       </div>
 
       <div class="field">
-        <label for="targetLink">Username ya Reel / Video Link</label>
-        <input type="text" id="targetLink" placeholder="@username ya reel/video link paste karein" />
+        <label for="targetLink">Username ya Reel / Post / Video Link</label>
+        <input type="text" id="targetLink" placeholder="@username ya reel/post/video link paste karein" />
         <div class="error-text" id="linkErr">Kripya sahi username ya link daalein.</div>
       </div>
 
@@ -199,27 +272,27 @@
       </div>
 
       <div id="adminArea" class="hidden" style="margin-top:12px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <span class="badge" id="adminCountBadge">Total Orders: 0</span>
-          <button class="btn btn-outline btn-sm" id="lockAdminBtn">Lock</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px;">
+          <span class="badge" id="adminCountBadge" style="margin:0;">Total Orders: 0</span>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-outline btn-sm" id="refreshAdminBtn">Refresh</button>
+            <button class="btn btn-outline btn-sm" id="lockAdminBtn">Lock</button>
+          </div>
         </div>
         <div id="allOrdersList"></div>
       </div>
     </div>
   </div>
-  
-  <!-- Firebase SDK -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, push, set, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    const firebaseConfig = {
-      databaseURL: "https://insta--growth-default-rtdb.asia-southeast1.firebasedatabase.app"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
-    const ordersRef = ref(db, "orders");
+  <!-- Fullscreen Screenshot Modal -->
+  <div id="imgModal" class="modal hidden" onclick="this.classList.add('hidden')">
+    <img id="modalImg" src="" alt="Full Screenshot" />
+    <button type="button" class="modal-close">Band Karein (Close)</button>
+    </div>
+    
+  <script>
+    // APNA GOOGLE APPS SCRIPT WEB APP URL YAHAN PASTE KAREIN:
+    const SCRIPT_URL = "YAHAN_APNA_WEB_APP_URL_PASTE_KAREIN";
 
     const ADMIN_PIN = "9389";
     const UPI_ID = "paytm.s19r0n2@pty";
@@ -255,7 +328,7 @@
 
     let currentDraft = null;
     let adminUnlocked = false;
-    let allOrdersCache = {};
+    let allOrdersCache = [];
 
     function getSelectedService() {
       const list = SERVICES[platformEl.value];
@@ -340,13 +413,13 @@
           const img = new Image();
           img.onload = () => {
             const canvas = document.createElement("canvas");
-            const maxW = 600;
+            const maxW = 480;
             const scale = Math.min(1, maxW / img.width);
             canvas.width = img.width * scale;
             canvas.height = img.height * scale;
             const ctx = canvas.getContext("2d");
             ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", 0.65));
+            resolve(canvas.toDataURL("image/jpeg", 0.55));
           };
           img.onerror = reject;
           img.src = e.target.result;
@@ -369,24 +442,33 @@
       const statusEl = document.getElementById("submitStatus");
       btn.disabled = true;
       btn.textContent = "Submitting...";
-      statusEl.textContent = "Screenshot upload aur order save ho raha hai...";
+      statusEl.textContent = "Order aur screenshot save ho raha hai...";
 
       try {
         const screenshotData = await compressImage(ssFile);
-        const newRef = push(ordersRef);
-        const orderId = newRef.key;
+        const createdAt = new Date().toLocaleString("en-IN");
 
-        await set(newRef, {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "create",
+            ...currentDraft,
+            utr,
+            screenshot: screenshotData,
+            createdAt
+          })
+        });
+        const result = await res.json();
+
+        const myOrders = JSON.parse(localStorage.getItem("my_local_orders") || "[]");
+        myOrders.unshift({
+          id: result.id || ("ORD" + Date.now()),
           ...currentDraft,
           utr,
-          screenshot: screenshotData,
           status: "Processing",
-          createdAt: new Date().toLocaleString("en-IN")
+          createdAt
         });
-
-        const myIds = JSON.parse(localStorage.getItem("my_order_ids") || "[]");
-        myIds.unshift(orderId);
-        localStorage.setItem("my_order_ids", JSON.stringify(myIds));
+        localStorage.setItem("my_local_orders", JSON.stringify(myOrders));
 
         targetLinkEl.value = "";
         document.getElementById("utrInput").value = "";
@@ -394,9 +476,10 @@
         statusEl.textContent = "";
         step2Card.classList.add("hidden");
         step1Card.classList.remove("hidden");
+        await loadOrders();
         alert("Order submit ho gaya aur Processing mein chala gaya hai!");
       } catch (err) {
-        statusEl.textContent = "Error: Order save nahi ho paaya. Dobara try karein.";
+        statusEl.textContent = "Error: Order save nahi ho paaya. SCRIPT_URL check karein.";
         console.error(err);
       } finally {
         btn.disabled = false;
@@ -404,42 +487,51 @@
       }
     });
 
-    onValue(ordersRef, snapshot => {
-      allOrdersCache = snapshot.val() || {};
+    async function loadOrders() {
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const data = await res.json();
+        allOrdersCache = Array.isArray(data) ? data : [];
+      } catch (e) {
+        console.error(e);
+      }
       renderMyOrders();
       if (adminUnlocked) renderAdminOrders();
-    });
+    }
 
     function renderMyOrders() {
-      const myIds = JSON.parse(localStorage.getItem("my_order_ids") || "[]");
+      const myOrders = JSON.parse(localStorage.getItem("my_local_orders") || "[]");
       const container = document.getElementById("myOrdersList");
-      const validOrders = myIds.map(id => ({ id, ...allOrdersCache[id] })).filter(o => o.service);
 
-      if (!validOrders.length) {
+      if (!myOrders.length) {
         container.innerHTML = `<p class="sub">Abhi aapne koi order nahi kiya hai.</p>`;
         return;
       }
 
-      container.innerHTML = validOrders.map(o => `
-        <div class="order-item">
-          <div class="order-top">
-            <strong>${o.platform} • ${o.quantity.toLocaleString("en-IN")}</strong>
-            <span class="status ${o.status === "Completed" ? "st-completed" : "st-processing"}">${o.status}</span>
+      container.innerHTML = myOrders.map(localO => {
+        const live = allOrdersCache.find(x => String(x.id) === String(localO.id));
+        const status = live ? live.status : localO.status;
+        return `
+          <div class="order-item">
+            <div class="order-top">
+              <strong>${localO.platform} • ${Number(localO.quantity).toLocaleString("en-IN")}</strong>
+              <span class="status ${status === "Completed" ? "st-completed" : "st-processing"}">${status}</span>
+            </div>
+            <div class="order-meta">
+              <div>Service: ${localO.service}</div>
+              <div>Link: ${localO.link}</div>
+              <div>Paid: ₹${localO.amount} (UTR: ${localO.utr})</div>
+            </div>
           </div>
-          <div class="order-meta">
-            <div>Service: ${o.service}</div>
-            <div>Link: ${o.link}</div>
-            <div>Paid: ₹${o.amount} (UTR: ${o.utr})</div>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     document.getElementById("toggleAdminBtn").addEventListener("click", () => {
       document.getElementById("adminLoginBox").classList.toggle("hidden");
     });
 
-    document.getElementById("unlockBtn").addEventListener("click", () => {
+    document.getElementById("unlockBtn").addEventListener("click", async () => {
       const pin = document.getElementById("adminPinInput").value.trim();
       if (pin === ADMIN_PIN) {
         adminUnlocked = true;
@@ -447,11 +539,14 @@
         document.getElementById("adminLoginBox").classList.add("hidden");
         document.getElementById("adminArea").classList.remove("hidden");
         document.getElementById("toggleAdminBtn").classList.add("hidden");
-        renderAdminOrders();
+        document.getElementById("allOrdersList").innerHTML = `<p class="sub">Orders load ho rahe hain...</p>`;
+        await loadOrders();
       } else {
         document.getElementById("pinErr").style.display = "block";
       }
     });
+
+    document.getElementById("refreshAdminBtn").addEventListener("click", loadOrders);
 
     document.getElementById("lockAdminBtn").addEventListener("click", () => {
       adminUnlocked = false;
@@ -460,46 +555,97 @@
       document.getElementById("toggleAdminBtn").classList.remove("hidden");
     });
 
+    window.copyTextVal = async (btn, text) => {
+      try {
+        await navigator.clipboard.writeText(text);
+        const old = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = old; }, 1500);
+      } catch {
+        alert("Copy: " + text);
+      }
+    };
+
+    window.openFullImg = (src) => {
+      document.getElementById("modalImg").src = src;
+      document.getElementById("imgModal").classList.remove("hidden");
+    };
+
     function renderAdminOrders() {
-      const entries = Object.entries(allOrdersCache).reverse();
-      document.getElementById("adminCountBadge").textContent = `Total Orders: ${entries.length}`;
+      const list = [...allOrdersCache].reverse();
+      document.getElementById("adminCountBadge").textContent = `Total Orders: ${list.length}`;
       const container = document.getElementById("allOrdersList");
 
-      if (!entries.length) {
+      if (!list.length) {
         container.innerHTML = `<p class="sub">Abhi koi order nahi aaya hai.</p>`;
         return;
       }
 
-      container.innerHTML = entries.map(([id, o]) => `
-        <div class="order-item">
-          <div class="order-top">
-            <strong>${o.platform} • ${Number(o.quantity).toLocaleString("en-IN")}</strong>
-            <span class="status ${o.status === "Completed" ? "st-completed" : "st-processing"}">${o.status}</span>
+      container.innerHTML = list.map((o, idx) => {
+        const safeLink = String(o.link || "");
+        const safeUtr = String(o.utr || "");
+        const openUrl = safeLink.startsWith("http") ? safeLink : "https://instagram.com/" + safeLink.replace(/^@/, "");
+        return `
+          <div class="order-item">
+            <div class="order-top">
+              <strong>${o.platform} • ${Number(o.quantity).toLocaleString("en-IN")}</strong>
+              <span class="status ${o.status === "Completed" ? "st-completed" : "st-processing"}">${o.status}</span>
+            </div>
+            <div class="order-meta">
+              <div><b>Service:</b> ${o.service} | <b>Amount:</b> ₹${o.amount}</div>
+
+              <div><b>Reel / Post / Username:</b></div>
+              <div class="copy-box">
+                <span class="copy-text" id="lnk_${idx}">${safeLink}</span>
+                <div style="display:flex; gap:5px; flex-shrink:0;">
+                  <button type="button" class="btn btn-primary btn-sm" onclick="window.copyTextVal(this, document.getElementById('lnk_${idx}').textContent)">Copy</button>
+                  <a href="${openUrl}" target="_blank" class="btn btn-outline btn-sm" style="text-decoration:none;">Open</a>
+                </div>
+              </div>
+
+              <div><b>UTR Number:</b></div>
+              <div class="copy-box">
+                <span class="copy-text" id="utr_${idx}">${safeUtr}</span>
+                <button type="button" class="btn btn-outline btn-sm" onclick="window.copyTextVal(this, document.getElementById('utr_${idx}').textContent)">Copy UTR</button>
+              </div>
+
+              <div class="hint">Time: ${o.createdAt || ""}</div>
+
+              ${o.screenshot ? `
+                <div>
+                  <b>Payment Screenshot (Tap karke bada dekhein):</b><br/>
+                  <img class="ss-thumb" src="${o.screenshot}" alt="Screenshot" onclick="window.openFullImg(this.src)" />
+                </div>
+              ` : ""}
+            </div>
+            <div class="admin-bar">
+              <button type="button" class="btn btn-success btn-sm" onclick="window.markComplete('${o.id}')">Mark Completed</button>
+              <button type="button" class="btn btn-outline btn-sm" style="color:#dc2626;" onclick="window.deleteOrder('${o.id}')">Delete</button>
+            </div>
           </div>
-          <div class="order-meta">
-            <div><b>Service:</b> ${o.service}</div>
-            <div><b>Link:</b> <a href="${o.link.startsWith('http') ? o.link : 'https://instagram.com/' + o.link.replace('@','')}" target="_blank">${o.link}</a></div>
-            <div><b>Amount:</b> ₹${o.amount} | <b>UTR:</b> ${o.utr}</div>
-            <div><b>Time:</b> ${o.createdAt || ""}</div>
-            ${o.screenshot ? `<img class="ss-thumb" src="${o.screenshot}" alt="Payment Screenshot" />` : ""}
-          </div>
-          <div class="admin-bar">
-            <button class="btn btn-success btn-sm" onclick="window.markComplete('${id}')">Mark Completed</button>
-            <button class="btn btn-outline btn-sm" style="color:#dc2626;" onclick="window.deleteOrder('${id}')">Delete</button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     window.markComplete = async (id) => {
-      await update(ref(db, `orders/${id}`), { status: "Completed" });
+      await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "complete", id })
+      });
+      await loadOrders();
     };
 
     window.deleteOrder = async (id) => {
-      if (confirm("Kya is order ko delete karna hai?")) {
-        await remove(ref(db, `orders/${id}`));
-      }
+      if (!confirm("Kya is order ko delete karna hai?")) return;
+      await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "delete", id })
+      });
+      await loadOrders();
     };
+
+    loadOrders();
   </script>
 </body>
-</html>
+      </html>
+    
