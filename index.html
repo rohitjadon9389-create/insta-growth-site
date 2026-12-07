@@ -1,102 +1,217 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="hi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Insta & YouTube Growth — Live Orders</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            voidbg: '#070a12',
-            panelbg: '#0f1524',
-            cardbg: '#151d32'
-          }
-        }
-      }
-    };
-  </script>
+  <title>Insta & YouTube Growth Panel</title>
   <style>
-    body {
-      background-color: #070a12;
-      color: #f8fafc;
-      min-height: 100vh;
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --accent: #e1306c;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
     }
-    .brand-grad {
-      background: linear-gradient(135deg, #f97316, #ec4899, #7c3aed);
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 16px; line-height: 1.5; }
+    .container { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
+    .header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .badge { display: inline-block; background: #eff6ff; color: var(--primary); font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; margin-bottom: 6px; }
+    h1 { font-size: 22px; font-weight: 800; color: var(--text); }
+    h2 { font-size: 18px; font-weight: 700; margin-bottom: 12px; }
+    .sub { color: var(--muted); font-size: 13px; }
+    .ig-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+      color: #fff; text-decoration: none; font-weight: 700; font-size: 13px;
+      padding: 10px 14px; border-radius: 12px; width: 100%; margin-top: 10px;
     }
+    .field { margin-bottom: 14px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #374151; }
+    select, input[type="text"], input[type="number"], input[type="password"], input[type="file"] {
+      width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px;
+      font-size: 15px; background: #fff; color: var(--text); outline: none;
+    }
+    select:focus, input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .error-text { font-size: 12px; color: var(--danger); font-weight: 600; margin-top: 4px; display: none; }
+    .price-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;
+    }
+    .price-val { font-size: 22px; font-weight: 800; color: var(--primary); }
+    .btn {
+      width: 100%; padding: 13px; border: none; border-radius: 12px; font-size: 15px;
+      font-weight: 700; cursor: pointer; transition: 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 8px; width: auto; }
+    .qr-wrap {
+      text-align: center; background: #f8fafc; border: 1px dashed #cbd5e1;
+      border-radius: 14px; padding: 14px; margin-bottom: 14px;
+    }
+    .qr-wrap img { max-width: 230px; width: 100%; border-radius: 12px; border: 1px solid var(--border); background: #fff; }
+    .upi-chip {
+      display: inline-flex; align-items: center; gap: 8px; background: #fff;
+      border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; margin-top: 10px; cursor: pointer;
+    }
+    .order-item {
+      border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; background: #fafafa;
+    }
+    .order-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .status { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
+    .st-processing { background: #fef3c7; color: #92400e; }
+    .st-completed { background: #dcfce7; color: #166534; }
+    .order-meta { font-size: 13px; color: #374151; word-break: break-all; }
+    .ss-thumb { max-width: 100%; max-height: 180px; border-radius: 8px; margin-top: 8px; border: 1px solid var(--border); }
+    .hidden { display: none !important; }
+    .admin-bar { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
   </style>
 </head>
-<body class="bg-voidbg text-slate-100 antialiased">
-  <div class="max-w-3xl mx-auto px-4 py-8 space-y-6">
-    <header class="bg-panelbg border border-slate-800 rounded-2xl p-5 flex items-center justify-between gap-4">
-      <div>
-        <span class="inline-block text-xs font-semibold px-2.5 py-1 rounded-full bg-pink-500/15 text-pink-300 border border-pink-500/30 mb-2">
-          Live Firebase Realtime
-        </span>
-        <h1 class="text-2xl font-bold text-white">Insta &amp; YouTube Growth Panel</h1>
-        <p class="text-sm text-slate-400 mt-1">Place an order and watch live updates from Firebase.</p>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="card">
+      <div class="header">
+        <div>
+          <span class="badge">Fast & Trusted Service</span>
+          <h1>Insta & YouTube Growth Panel</h1>
+          <p class="sub">Apni service chunein, QR scan karke payment karein aur order track karein.</p>
+        </div>
       </div>
-      <div class="h-12 w-12 rounded-xl brand-grad shrink-0"></div>
-    </header>
+      <a class="ig-btn" href="https://www.instagram.com/channel/AbZodKA5-0micmpu/" target="_blank" rel="noopener">
+        Join Official Instagram Channel (Updates & Support)
+      </a>
+    </div>
 
-    <section class="bg-panelbg border border-slate-800 rounded-2xl p-5">
-      <h2 class="text-lg font-semibold text-white mb-4">New Growth Order</h2>
-      <form id="orderForm" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <!-- Step 1: Order Form -->
+    <div class="card" id="step1Card">
+      <h2>1. Naya Order Banayein</h2>
+
+      <div class="field">
+        <label for="platform">Platform</label>
+        <select id="platform">
+          <option value="Instagram">Instagram</option>
+          <option value="YouTube">YouTube</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="service">Service & Rate</label>
+        <select id="service"></select>
+      </div>
+
+      <div class="field">
+        <label for="targetLink">Username ya Reel / Video Link</label>
+        <input type="text" id="targetLink" placeholder="@username ya reel/video link paste karein" />
+        <div class="error-text" id="linkErr">Kripya sahi username ya link daalein.</div>
+      </div>
+
+      <div class="field">
+        <label for="quantity">Quantity</label>
+        <input type="number" id="quantity" />
+        <div class="hint" id="minHint">Minimum quantity: 9,000</div>
+        <div class="error-text" id="qtyErr">Quantity minimum limit se kam nahi ho sakti.</div>
+      </div>
+
+      <div class="price-box">
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Platform</label>
-          <select id="platform" class="w-full rounded-xl bg-cardbg border border-slate-700 px-3.5 py-2.5 text-sm text-white">
-            <option value="Instagram">Instagram</option>
-            <option value="YouTube">YouTube</option>
-          </select>
+          <div style="font-size:13px;font-weight:600;color:#374151;">Total Payable Amount</div>
+          <div class="hint" id="rateBreakdown">Rate: ₹1 / 3,000</div>
         </div>
+        <div class="price-val" id="totalPrice">₹3</div>
+      </div>
 
+      <button class="btn btn-primary" id="toPaymentBtn">Proceed to Payment →</button>
+    </div>
+
+    <!-- Step 2: QR Payment & UTR Upload -->
+    <div class="card hidden" id="step2Card">
+      <h2>2. Payment Karein & UTR Daalein</h2>
+      <p class="sub" style="margin-bottom:12px;">
+        Neeche diye gaye Paytm UPI QR code ko scan karke <strong id="payAmountText">₹0</strong> pay karein, phir 12-digit UTR number aur screenshot upload karein.
+      </p>
+
+      <div class="qr-wrap">
+        <img id="qrImage" alt="Paytm UPI QR Code" />
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Service</label>
-          <select id="service" class="w-full rounded-xl bg-cardbg border border-slate-700 px-3.5 py-2.5 text-sm text-white">
-            <option value="Followers / Subscribers">Followers / Subscribers</option>
-            <option value="Likes">Likes</option>
-            <option value="Views">Views</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Username or Link</label>
-          <input id="target" type="text" required placeholder="@username or video link"
-            class="w-full rounded-xl bg-cardbg border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500" />
-        </div>
-
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Quantity</label>
-          <input id="quantity" type="number" min="10" value="500" required
-            class="w-full rounded-xl bg-cardbg border border-slate-700 px-3.5 py-2.5 text-sm text-white" />
-        </div>
-
-        <div class="sm:col-span-2 flex items-center justify-between gap-3 pt-2">
-          <span id="statusMsg" class="text-xs text-slate-400">Ready</span>
-          <button type="submit" class="brand-grad text-white font-semibold text-sm px-5 py-2.5 rounded-xl">
-            Submit Order
+          <button type="button" class="upi-chip" id="copyUpiBtn">
+            UPI ID: <span id="upiText">paytm.s19r0n2@pty</span> 📋
           </button>
         </div>
-      </form>
-    </section>
-        <section class="bg-panelbg border border-slate-800 rounded-2xl p-5">
-      <div class="flex items-center justify-between mb-4">
-        <h2 class="text-lg font-semibold text-white">Live Orders</h2>
-        <span id="orderCount" class="text-xs text-emerald-400 font-medium">0 orders</span>
+        <div class="hint" id="copyStatus" style="margin-top:6px;">QR scan karein ya UPI ID copy karke pay karein</div>
       </div>
-      <div id="ordersList" class="space-y-3">
-        <p class="text-sm text-slate-400">Loading orders...</p>
-      </div>
-    </section>
-  </div>
 
+      <div class="field">
+        <label for="utrInput">12-Digit UTR / Transaction Reference Number *</label>
+        <input type="text" id="utrInput" maxlength="20" placeholder="Example: 432198765432" />
+        <div class="error-text" id="utrErr">Sahi UTR number daalna zaroori hai (kam se kam 8 digits).</div>
+      </div>
+
+      <div class="field">
+        <label for="ssInput">Payment Screenshot Upload Karein *</label>
+        <input type="file" id="ssInput" accept="image/*" />
+        <div class="hint">Payment successful screen ka photo chunein.</div>
+        <div class="error-text" id="ssErr">Payment screenshot upload karna zaroori hai.</div>
+      </div>
+
+      <div style="display:flex; gap:10px;">
+        <button type="button" class="btn btn-outline" id="backBtn" style="width:40%;">← Peeche</button>
+        <button type="button" class="btn btn-success" id="submitOrderBtn" style="width:60%;">Submit Order</button>
+      </div>
+      <div class="hint" id="submitStatus" style="margin-top:8px; text-align:center;"></div>
+    </div>
+
+    <!-- User's Own Orders Only -->
+    <div class="card">
+      <h2>Aapke Orders (My Orders)</h2>
+      <p class="sub" style="margin-bottom:10px;">Yahan sirf aapke apne bheje hue orders dikhenge.</p>
+      <div id="myOrdersList"><p class="sub">Abhi aapne koi order nahi kiya hai.</p></div>
+      <a class="ig-btn" href="https://www.instagram.com/channel/AbZodKA5-0micmpu/" target="_blank" rel="noopener">
+        Order Help ke liye Instagram Channel Join Karein
+      </a>
+    </div>
+
+    <!-- Admin Panel (Locked by PIN) -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="margin:0;">Admin Panel</h2>
+        <button class="btn btn-outline btn-sm" id="toggleAdminBtn">Unlock Admin</button>
+      </div>
+
+      <div id="adminLoginBox" class="hidden" style="margin-top:12px;">
+        <div style="display:flex; gap:8px;">
+          <input type="password" id="adminPinInput" placeholder="Admin PIN daalein" />
+          <button class="btn btn-primary btn-sm" id="unlockBtn">Open</button>
+        </div>
+        <div class="error-text" id="pinErr">Galat PIN! Dobara koshish karein.</div>
+      </div>
+
+      <div id="adminArea" class="hidden" style="margin-top:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span class="badge" id="adminCountBadge">Total Orders: 0</span>
+          <button class="btn btn-outline btn-sm" id="lockAdminBtn">Lock</button>
+        </div>
+        <div id="allOrdersList"></div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Firebase SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, push, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, push, set, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
       databaseURL: "https://insta--growth-default-rtdb.asia-southeast1.firebasedatabase.app"
@@ -106,67 +221,285 @@
     const db = getDatabase(app);
     const ordersRef = ref(db, "orders");
 
-    const form = document.getElementById("orderForm");
-    const statusMsg = document.getElementById("statusMsg");
-    const ordersList = document.getElementById("ordersList");
-    const orderCount = document.getElementById("orderCount");
+    const ADMIN_PIN = "9389";
+    const UPI_ID = "paytm.s19r0n2@pty";
+    const UPI_BASE_URI = "upi://pay?pa=paytm.s19r0n2@pty&pn=Rohit%20Growth%20Panel&cu=INR";
 
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const targetVal = document.getElementById("target").value.trim();
-      const qtyVal = Number(document.getElementById("quantity").value);
-      if (!targetVal || !qtyVal) return;
+    const SERVICES = {
+      Instagram: [
+        { id: "ig_views", name: "Instagram Views (₹1 / 3,000)", pricePerUnit: 1, unitSize: 3000, minQty: 9000 },
+        { id: "ig_likes", name: "Instagram Likes (₹25 / 1,000)", pricePerUnit: 25, unitSize: 1000, minQty: 1000 },
+        { id: "ig_comments", name: "Instagram Comments (₹50 / 500)", pricePerUnit: 50, unitSize: 500, minQty: 500 },
+        { id: "ig_followers", name: "Instagram Followers (₹120 / 1,000)", pricePerUnit: 120, unitSize: 1000, minQty: 100 }
+      ],
+      YouTube: [
+        { id: "yt_views", name: "YouTube Views (₹100 / 1,000)", pricePerUnit: 100, unitSize: 1000, minQty: 1000 },
+        { id: "yt_likes", name: "YouTube Likes (₹25 / 1,000)", pricePerUnit: 25, unitSize: 1000, minQty: 1000 },
+        { id: "yt_comments", name: "YouTube Comments (₹50 / 500)", pricePerUnit: 50, unitSize: 500, minQty: 500 },
+        { id: "yt_subs", name: "YouTube Subscribers (₹120 / 1,000)", pricePerUnit: 120, unitSize: 1000, minQty: 100 }
+      ]
+    };
 
-      statusMsg.textContent = "Saving order...";
-      statusMsg.className = "text-xs text-amber-300";
+    const platformEl = document.getElementById("platform");
+    const serviceEl = document.getElementById("service");
+    const targetLinkEl = document.getElementById("targetLink");
+    const quantityEl = document.getElementById("quantity");
+    const minHintEl = document.getElementById("minHint");
+    const rateBreakdownEl = document.getElementById("rateBreakdown");
+    const totalPriceEl = document.getElementById("totalPrice");
 
+    const step1Card = document.getElementById("step1Card");
+    const step2Card = document.getElementById("step2Card");
+    const qrImageEl = document.getElementById("qrImage");
+    const payAmountTextEl = document.getElementById("payAmountText");
+
+    let currentDraft = null;
+    let adminUnlocked = false;
+    let allOrdersCache = {};
+
+    function getSelectedService() {
+      const list = SERVICES[platformEl.value];
+      return list.find(s => s.id === serviceEl.value) || list[0];
+    }
+
+    function populateServices() {
+      const list = SERVICES[platformEl.value];
+      serviceEl.innerHTML = list.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
+      onServiceChange();
+    }
+
+    function onServiceChange() {
+      const svc = getSelectedService();
+      quantityEl.min = svc.minQty;
+      quantityEl.value = svc.minQty;
+      minHintEl.textContent = `Minimum order: ${svc.minQty.toLocaleString("en-IN")} (Isse kam nahi badhega)`;
+      rateBreakdownEl.textContent = `Rate: ₹${svc.pricePerUnit} per ${svc.unitSize.toLocaleString("en-IN")}`;
+      calculatePrice();
+    }
+
+    function calculatePrice() {
+      const svc = getSelectedService();
+      const qty = Number(quantityEl.value) || 0;
+      const raw = (qty / svc.unitSize) * svc.pricePerUnit;
+      const amount = Math.max(1, Math.ceil(raw));
+      totalPriceEl.textContent = `₹${amount}`;
+      return amount;
+    }
+
+    platformEl.addEventListener("change", populateServices);
+    serviceEl.addEventListener("change", onServiceChange);
+    quantityEl.addEventListener("input", calculatePrice);
+    populateServices();
+
+    document.getElementById("toPaymentBtn").addEventListener("click", () => {
+      const svc = getSelectedService();
+      const link = targetLinkEl.value.trim();
+      const qty = Number(quantityEl.value);
+
+      document.getElementById("linkErr").style.display = link ? "none" : "block";
+      document.getElementById("qtyErr").style.display = (qty >= svc.minQty) ? "none" : "block";
+
+      if (!link || qty < svc.minQty) return;
+
+      const amount = calculatePrice();
+      currentDraft = {
+        platform: platformEl.value,
+        service: svc.name,
+        link,
+        quantity: qty,
+        amount
+      };
+
+      payAmountTextEl.textContent = `₹${amount}`;
+      const upiLink = `${UPI_BASE_URI}&am=${amount}`;
+      qrImageEl.src = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=${encodeURIComponent(upiLink)}`;
+
+      step1Card.classList.add("hidden");
+      step2Card.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("backBtn").addEventListener("click", () => {
+      step2Card.classList.add("hidden");
+      step1Card.classList.remove("hidden");
+    });
+
+    document.getElementById("copyUpiBtn").addEventListener("click", async () => {
       try {
-        await push(ordersRef, {
-          platform: document.getElementById("platform").value,
-          service: document.getElementById("service").value,
-          target: targetVal,
-          quantity: qtyVal,
-          status: "Pending",
-          createdAt: Date.now()
-        });
-        form.reset();
-        document.getElementById("quantity").value = "500";
-        statusMsg.textContent = "Order added!";
-        statusMsg.className = "text-xs text-emerald-400";
-      } catch (err) {
-        statusMsg.textContent = "Firebase error: " + err.message;
-        statusMsg.className = "text-xs text-rose-400";
+        await navigator.clipboard.writeText(UPI_ID);
+        document.getElementById("copyStatus").textContent = "UPI ID copy ho gayi: " + UPI_ID;
+      } catch {
+        document.getElementById("copyStatus").textContent = "UPI ID: " + UPI_ID;
       }
     });
 
-    onValue(ordersRef, (snapshot) => {
-      const data = snapshot.val();
-      if (!data) {
-        ordersList.innerHTML = '<p class="text-sm text-slate-400">No orders yet. Add one above.</p>';
-        orderCount.textContent = "0 orders";
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const maxW = 600;
+            const scale = Math.min(1, maxW / img.width);
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.65));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById("submitOrderBtn").addEventListener("click", async () => {
+      const utr = document.getElementById("utrInput").value.trim();
+      const ssFile = document.getElementById("ssInput").files[0];
+
+      document.getElementById("utrErr").style.display = utr.length >= 8 ? "none" : "block";
+      document.getElementById("ssErr").style.display = ssFile ? "none" : "block";
+
+      if (utr.length < 8 || !ssFile || !currentDraft) return;
+
+      const btn = document.getElementById("submitOrderBtn");
+      const statusEl = document.getElementById("submitStatus");
+      btn.disabled = true;
+      btn.textContent = "Submitting...";
+      statusEl.textContent = "Screenshot upload aur order save ho raha hai...";
+
+      try {
+        const screenshotData = await compressImage(ssFile);
+        const newRef = push(ordersRef);
+        const orderId = newRef.key;
+
+        await set(newRef, {
+          ...currentDraft,
+          utr,
+          screenshot: screenshotData,
+          status: "Processing",
+          createdAt: new Date().toLocaleString("en-IN")
+        });
+
+        const myIds = JSON.parse(localStorage.getItem("my_order_ids") || "[]");
+        myIds.unshift(orderId);
+        localStorage.setItem("my_order_ids", JSON.stringify(myIds));
+
+        targetLinkEl.value = "";
+        document.getElementById("utrInput").value = "";
+        document.getElementById("ssInput").value = "";
+        statusEl.textContent = "";
+        step2Card.classList.add("hidden");
+        step1Card.classList.remove("hidden");
+        alert("Order submit ho gaya aur Processing mein chala gaya hai!");
+      } catch (err) {
+        statusEl.textContent = "Error: Order save nahi ho paaya. Dobara try karein.";
+        console.error(err);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Submit Order";
+      }
+    });
+
+    onValue(ordersRef, snapshot => {
+      allOrdersCache = snapshot.val() || {};
+      renderMyOrders();
+      if (adminUnlocked) renderAdminOrders();
+    });
+
+    function renderMyOrders() {
+      const myIds = JSON.parse(localStorage.getItem("my_order_ids") || "[]");
+      const container = document.getElementById("myOrdersList");
+      const validOrders = myIds.map(id => ({ id, ...allOrdersCache[id] })).filter(o => o.service);
+
+      if (!validOrders.length) {
+        container.innerHTML = `<p class="sub">Abhi aapne koi order nahi kiya hai.</p>`;
         return;
       }
 
-      const items = Object.entries(data)
-        .map(([id, val]) => ({ id, ...val }))
-        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
-      orderCount.textContent = `${items.length} order${items.length > 1 ? "s" : ""}`;
-      ordersList.innerHTML = items.map((item) => `
-        <div class="bg-cardbg border border-slate-800 rounded-xl p-3.5 flex items-center justify-between gap-3">
-          <div>
-            <p class="text-sm font-semibold text-white">${item.platform || "Platform"} — ${item.service || "Service"}</p>
-            <p class="text-xs text-slate-400 mt-0.5">${item.target || ""} • Qty: ${item.quantity || 0}</p>
+      container.innerHTML = validOrders.map(o => `
+        <div class="order-item">
+          <div class="order-top">
+            <strong>${o.platform} • ${o.quantity.toLocaleString("en-IN")}</strong>
+            <span class="status ${o.status === "Completed" ? "st-completed" : "st-processing"}">${o.status}</span>
           </div>
-          <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-            ${item.status || "Pending"}
-          </span>
+          <div class="order-meta">
+            <div>Service: ${o.service}</div>
+            <div>Link: ${o.link}</div>
+            <div>Paid: ₹${o.amount} (UTR: ${o.utr})</div>
+          </div>
         </div>
       `).join("");
-    }, (err) => {
-      ordersList.innerHTML = `<p class="text-sm text-rose-400">Could not read database: ${err.message}</p>`;
+    }
+
+    document.getElementById("toggleAdminBtn").addEventListener("click", () => {
+      document.getElementById("adminLoginBox").classList.toggle("hidden");
     });
+
+    document.getElementById("unlockBtn").addEventListener("click", () => {
+      const pin = document.getElementById("adminPinInput").value.trim();
+      if (pin === ADMIN_PIN) {
+        adminUnlocked = true;
+        document.getElementById("pinErr").style.display = "none";
+        document.getElementById("adminLoginBox").classList.add("hidden");
+        document.getElementById("adminArea").classList.remove("hidden");
+        document.getElementById("toggleAdminBtn").classList.add("hidden");
+        renderAdminOrders();
+      } else {
+        document.getElementById("pinErr").style.display = "block";
+      }
+    });
+
+    document.getElementById("lockAdminBtn").addEventListener("click", () => {
+      adminUnlocked = false;
+      document.getElementById("adminPinInput").value = "";
+      document.getElementById("adminArea").classList.add("hidden");
+      document.getElementById("toggleAdminBtn").classList.remove("hidden");
+    });
+
+    function renderAdminOrders() {
+      const entries = Object.entries(allOrdersCache).reverse();
+      document.getElementById("adminCountBadge").textContent = `Total Orders: ${entries.length}`;
+      const container = document.getElementById("allOrdersList");
+
+      if (!entries.length) {
+        container.innerHTML = `<p class="sub">Abhi koi order nahi aaya hai.</p>`;
+        return;
+      }
+
+      container.innerHTML = entries.map(([id, o]) => `
+        <div class="order-item">
+          <div class="order-top">
+            <strong>${o.platform} • ${Number(o.quantity).toLocaleString("en-IN")}</strong>
+            <span class="status ${o.status === "Completed" ? "st-completed" : "st-processing"}">${o.status}</span>
+          </div>
+          <div class="order-meta">
+            <div><b>Service:</b> ${o.service}</div>
+            <div><b>Link:</b> <a href="${o.link.startsWith('http') ? o.link : 'https://instagram.com/' + o.link.replace('@','')}" target="_blank">${o.link}</a></div>
+            <div><b>Amount:</b> ₹${o.amount} | <b>UTR:</b> ${o.utr}</div>
+            <div><b>Time:</b> ${o.createdAt || ""}</div>
+            ${o.screenshot ? `<img class="ss-thumb" src="${o.screenshot}" alt="Payment Screenshot" />` : ""}
+          </div>
+          <div class="admin-bar">
+            <button class="btn btn-success btn-sm" onclick="window.markComplete('${id}')">Mark Completed</button>
+            <button class="btn btn-outline btn-sm" style="color:#dc2626;" onclick="window.deleteOrder('${id}')">Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.markComplete = async (id) => {
+      await update(ref(db, `orders/${id}`), { status: "Completed" });
+    };
+
+    window.deleteOrder = async (id) => {
+      if (confirm("Kya is order ko delete karna hai?")) {
+        await remove(ref(db, `orders/${id}`));
+      }
+    };
   </script>
 </body>
-  </html>
-  
+</html>
