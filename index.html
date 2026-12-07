@@ -67,7 +67,6 @@
       margin-top: 16px; border: 1px solid var(--border); border-radius: 12px;
       padding: 18px; background: var(--surface); text-align: center;
     }
-    /* Passport size ratio (~35mm x 45mm) large QR display */
     .qr-passport-img {
       width: 175px;
       height: 225px;
@@ -115,19 +114,17 @@
       </a>
     </div>
 
-    <!-- STEP 0: USERNAME GATE -->
     <div id="usernameGate" class="card" style="margin-top: 16px;">
       <h2>Pehle Apna Username Save Karein</h2>
       <p class="sub">Aage badhne aur order karne ke liye apna username daal kar save karein.</p>
       <form id="usernameForm">
         <label>Username</label>
-        <input type="text" id="gateUsername" placeholder="e.g. @rohit_user ya rohit123" required />
+        <input type="text" id="gateUsername" placeholder="e.g. rohit123" required />
         <button type="submit" class="btn btn-blue">Save Username & Continue</button>
       </form>
       <div id="gateMsg" class="msg"></div>
     </div>
 
-    <!-- MAIN APP AFTER USERNAME SAVED -->
     <div id="mainApp" class="hidden">
       <div class="user-bar">
         <div>Saved Username: <strong id="activeUserLabel"></strong></div>
@@ -139,7 +136,6 @@
         <button id="tabAdmin" class="tab-btn" onclick="switchTab('admin')">Admin Panel</button>
       </div>
 
-      <!-- ORDER SECTION -->
       <div id="orderSection" class="card">
         <h2>Create Order</h2>
         <form id="orderForm">
@@ -174,7 +170,6 @@
         </form>
         <div id="orderStep1Msg" class="msg"></div>
 
-        <!-- QR & PAYMENT VERIFICATION STAGE (SHOWN ONLY AFTER ORDER STEP 1) -->
         <div id="qrPaymentStage" class="qr-stage hidden">
           <h3>QR Code Scan Karein & Payment Details Bharein</h3>
           <img id="qrCodePhoto" class="qr-passport-img" src="qr.jpg" alt="Payment QR Code" />
@@ -202,9 +197,7 @@
           <div id="orderFinalMsg" class="msg"></div>
         </div>
       </div>
-
-      <!-- ADMIN PANEL -->
-      <div id="adminSection" class="card hidden">
+            <div id="adminSection" class="card hidden">
         <h2>Admin Panel</h2>
         <div id="pinBox">
           <label>Enter Admin PIN</label>
@@ -260,7 +253,7 @@
       }
     };
 
-    let savedUsername = localStorage.getItem("growth_saved_username") || "";
+    let savedUsername = "";
     let pendingOrderDraft = null;
     let screenshotDataUrl = "";
     let verifiedPin = "";
@@ -285,7 +278,7 @@
         return;
       }
       savedUsername = val;
-      localStorage.setItem("growth_saved_username", savedUsername);
+      try { localStorage.setItem("growth_saved_username", savedUsername); } catch (_) {}
       initUsernameGate();
     });
 
@@ -320,7 +313,6 @@
       document.getElementById("amount").value = finalAmount;
       document.getElementById("amountDisplay").textContent = "₹" + finalAmount;
 
-      // Hide QR stage if user edits order details before paying
       document.getElementById("qrPaymentStage").classList.add("hidden");
       pendingOrderDraft = null;
     }
@@ -399,7 +391,6 @@
         username: pendingOrderDraft.username,
         platform: pendingOrderDraft.platform,
         service: pendingOrderDraft.service,
-        // Link ke saath username bhi clear format mein bheja gaya hai
         link: `${pendingOrderDraft.link} | User: ${pendingOrderDraft.username}`,
         quantity: pendingOrderDraft.quantity,
         amount: pendingOrderDraft.amount,
@@ -493,4 +484,83 @@
       return { user: "-", cleanLink: str };
     }
 
-    function renderScre
+    function renderScreenshotCell(val) {
+      const s = String(val || "").trim();
+      if (!s) return "-";
+      if (s.startsWith("data:image/") || /^https?:\/\//i.test(s)) {
+        return `<a href="${escAttr(s)}" target="_blank" rel="noopener"><img class="ss-img" src="${escAttr(s)}" alt="SS" /></a>`;
+      }
+      return esc(s);
+    }
+
+    function renderOrders(orders) {
+      const tbody = document.getElementById("ordersBody");
+      tbody.innerHTML = "";
+      if (!orders.length) {
+        tbody.innerHTML = `<tr><td colspan="10">Koi order nahi mila.</td></tr>`;
+        return;
+      }
+
+      orders.forEach(o => {
+        const st = o.status || "In Progress";
+        const parsed = extractUsernameAndCleanLink(o.link, o.username);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${esc(o.id || "")}</td>
+          <td><strong>${esc(parsed.user)}</strong></td>
+          <td>${esc(o.platform || "")} - ${esc(o.service || "")}</td>
+          <td><a href="${escAttr(parsed.cleanLink || "#")}" target="_blank" rel="noopener">Open</a></td>
+          <td>${esc(o.quantity || "")}</td>
+          <td>₹${esc(o.amount || "")}</td>
+          <td><strong>${esc(o.utr || "")}</strong></td>
+          <td>${renderScreenshotCell(o.screenshot)}</td>
+          <td>
+            <select id="st_${escAttr(o.id || "")}">
+              <option value="In Progress" ${st === "In Progress" ? "selected" : ""}>In Progress</option>
+              <option value="Completed" ${st === "Completed" ? "selected" : ""}>Completed</option>
+              <option value="Cancelled" ${st === "Cancelled" ? "selected" : ""}>Cancelled</option>
+            </select>
+          </td>
+          <td><button class="btn btn-sm" onclick="updateStatus('${escJs(o.id || "")}')">Save</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function updateStatus(orderId) {
+      const sel = document.getElementById("st_" + orderId);
+      const newStatus = sel ? sel.value : "Completed";
+      try {
+        const res = await fetch(WEB_APP_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "updateStatus",
+            pin: verifiedPin,
+            id: orderId,
+            status: newStatus
+          })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          showMsg("adminMsg", `Order ${orderId} -> ${newStatus}`, true);
+          loadOrders();
+        } else {
+          showMsg("adminMsg", data.error || "Update failed.", false);
+        }
+      } catch (err) {
+        showMsg("adminMsg", "Error: " + err.message, false);
+      }
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+    function escAttr(s) { return String(s).replace(/"/g, "&quot;"); }
+    function escJs(s) { return String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'"); }
+
+    initUsernameGate();
+  </script>
+</body>
+</html>
