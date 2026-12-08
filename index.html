@@ -1,4 +1,149 @@
-      <div id="topupSection" class="card">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Growth Store — Wallet Top-Up & Orders</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #111827;
+      --accent: #2563eb;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --err-bg: #fee2e2;
+      --err-text: #991b1b;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 18px 14px 56px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    .brand { font-size: 20px; font-weight: 800; }
+    .sub { font-size: 13px; color: var(--muted); }
+    .channel-btn {
+      display: inline-block; text-decoration: none; background: var(--surface);
+      color: var(--text); border: 1px solid var(--border); padding: 8px 12px;
+      border-radius: 8px; font-size: 13px; font-weight: 600;
+    }
+    .user-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 14px; margin-top: 14px; font-size: 13px;
+    }
+    .wallet-pill {
+      background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
+      padding: 6px 10px; border-radius: 8px; font-weight: 700;
+    }
+    .tabs { display: flex; gap: 8px; margin: 14px 0; }
+    .tab-btn {
+      flex: 1; padding: 11px; border: 1px solid var(--border); border-radius: 8px;
+      background: var(--surface); color: var(--text); font-weight: 700; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    .card {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    h2, h3 { margin: 0 0 10px; }
+    h2 { font-size: 18px; }
+    h3 { font-size: 16px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 13px; font-weight: 600; margin-top: 10px; margin-bottom: 4px; }
+    input, select {
+      width: 100%; padding: 10px 11px; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 14px; background: #ffffff; color: var(--text);
+    }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .price-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px; margin-top: 12px; display: flex; justify-content: space-between;
+      align-items: center; font-weight: 700;
+    }
+    .qr-stage {
+      margin-top: 16px; border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px; background: var(--surface); text-align: center;
+    }
+    .qr-passport-img {
+      width: 175px;
+      height: 225px;
+      object-fit: contain;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      margin: 10px auto 12px;
+      display: block;
+    }
+    .preview-thumb {
+      max-width: 180px; max-height: 180px; border-radius: 8px;
+      border: 1px solid var(--border); margin-top: 8px; display: none;
+    }
+    .btn {
+      margin-top: 14px; padding: 11px 16px; border: none; border-radius: 8px;
+      background: var(--primary); color: #ffffff; font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+    .btn-blue { background: var(--accent); }
+    .btn-light {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border); margin-left: 8px;
+    }
+    .btn-sm { margin-top: 0; padding: 6px 10px; font-size: 12px; }
+    .msg { margin-top: 12px; padding: 10px 12px; border-radius: 8px; font-size: 13px; display: none; }
+    .msg.ok { display: block; background: var(--ok-bg); color: var(--ok-text); }
+    .msg.err { display: block; background: var(--err-bg); color: var(--err-text); }
+    .hidden { display: none; }
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border: 1px solid var(--border); padding: 8px; text-align: left; vertical-align: top; }
+    th { background: var(--surface); }
+    .ss-img { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <div class="brand">Growth Store</div>
+        <div class="sub">Top-Up Wallet • 6 Hours Approval • Instant Order</div>
+      </div>
+      <a class="channel-btn" href="https://www.instagram.com/channel/AbZodKA5-0micmpu/" target="_blank" rel="noopener">
+        Instagram Channel
+      </a>
+    </div>
+
+    <div id="usernameGate" class="card" style="margin-top: 16px;">
+      <h2>Pehle Apna Username Save Karein</h2>
+      <p class="sub">Top-up aur order karne ke liye apna username daal kar save karein.</p>
+      <form id="usernameForm">
+        <label>Username</label>
+        <input type="text" id="gateUsername" placeholder="e.g. rohit123" required />
+        <button type="submit" class="btn btn-blue">Save Username & Continue</button>
+      </form>
+      <div id="gateMsg" class="msg"></div>
+    </div>
+
+    <div id="mainApp" class="hidden">
+      <div class="user-bar">
+        <div>User: <strong id="activeUserLabel"></strong></div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="wallet-pill">Wallet Balance: <span id="walletBalanceText">₹0</span></span>
+          <button type="button" class="btn btn-light btn-sm" onclick="changeUsername()">Change User</button>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button id="tabTopup" class="tab-btn active" onclick="switchTab('topup')">Top-Up Wallet</button>
+        <button id="tabOrder" class="tab-btn" onclick="switchTab('order')">Place Order</button>
+        <button id="tabAdmin" class="tab-btn" onclick="switchTab('admin')">Admin Panel</button>
+      </div>
+            <div id="topupSection" class="card">
         <h2>Wallet Top-Up</h2>
         <p class="sub">Pehle top-up amount daalein, QR scan karke payment karein, phir UTR aur screenshot bhejein. Top-up <strong>Pending</strong> mein jayega aur <strong>6 ghante ke andar</strong> complete ho jayega.</p>
 
@@ -132,7 +277,8 @@
         </div>
       </div>
     </div>
-</div>
+  </div>
+
   <script>
     const ADMIN_PIN = "572732";
 
@@ -540,4 +686,5 @@
     }
   </script>
 </body>
-</html>
+      </html>
+      
