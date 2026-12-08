@@ -1,149 +1,3 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Growth Store — Wallet Top-Up & Orders</title>
-  <style>
-    :root {
-      --bg: #ffffff;
-      --surface: #f8fafc;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --muted: #64748b;
-      --primary: #111827;
-      --accent: #2563eb;
-      --ok-bg: #dcfce7;
-      --ok-text: #166534;
-      --err-bg: #fee2e2;
-      --err-text: #991b1b;
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, Arial, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); }
-    .wrap { max-width: 920px; margin: 0 auto; padding: 18px 14px 56px; }
-    .topbar {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
-    }
-    .brand { font-size: 20px; font-weight: 800; }
-    .sub { font-size: 13px; color: var(--muted); }
-    .channel-btn {
-      display: inline-block; text-decoration: none; background: var(--surface);
-      color: var(--text); border: 1px solid var(--border); padding: 8px 12px;
-      border-radius: 8px; font-size: 13px; font-weight: 600;
-    }
-    .user-bar {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 10px; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 10px; padding: 12px 14px; margin-top: 14px; font-size: 13px;
-    }
-    .wallet-pill {
-      background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
-      padding: 6px 10px; border-radius: 8px; font-weight: 700;
-    }
-    .tabs { display: flex; gap: 8px; margin: 14px 0; }
-    .tab-btn {
-      flex: 1; padding: 11px; border: 1px solid var(--border); border-radius: 8px;
-      background: var(--surface); color: var(--text); font-weight: 700; cursor: pointer;
-    }
-    .tab-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
-    .card {
-      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
-      padding: 18px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
-    }
-    h2, h3 { margin: 0 0 10px; }
-    h2 { font-size: 18px; }
-    h3 { font-size: 16px; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
-    label { display: block; font-size: 13px; font-weight: 600; margin-top: 10px; margin-bottom: 4px; }
-    input, select {
-      width: 100%; padding: 10px 11px; border: 1px solid var(--border);
-      border-radius: 8px; font-size: 14px; background: #ffffff; color: var(--text);
-    }
-    .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
-    .price-box {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-      padding: 12px 14px; margin-top: 12px; display: flex; justify-content: space-between;
-      align-items: center; font-weight: 700;
-    }
-    .qr-stage {
-      margin-top: 16px; border: 1px solid var(--border); border-radius: 12px;
-      padding: 18px; background: var(--surface); text-align: center;
-    }
-    .qr-passport-img {
-      width: 175px;
-      height: 225px;
-      object-fit: contain;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px;
-      margin: 10px auto 12px;
-      display: block;
-    }
-    .preview-thumb {
-      max-width: 180px; max-height: 180px; border-radius: 8px;
-      border: 1px solid var(--border); margin-top: 8px; display: none;
-    }
-    .btn {
-      margin-top: 14px; padding: 11px 16px; border: none; border-radius: 8px;
-      background: var(--primary); color: #ffffff; font-weight: 700; font-size: 14px; cursor: pointer;
-    }
-    .btn-blue { background: var(--accent); }
-    .btn-light {
-      background: var(--surface); color: var(--text); border: 1px solid var(--border); margin-left: 8px;
-    }
-    .btn-sm { margin-top: 0; padding: 6px 10px; font-size: 12px; }
-    .msg { margin-top: 12px; padding: 10px 12px; border-radius: 8px; font-size: 13px; display: none; }
-    .msg.ok { display: block; background: var(--ok-bg); color: var(--ok-text); }
-    .msg.err { display: block; background: var(--err-bg); color: var(--err-text); }
-    .hidden { display: none; }
-    .table-wrap { overflow-x: auto; margin-top: 12px; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { border: 1px solid var(--border); padding: 8px; text-align: left; vertical-align: top; }
-    th { background: var(--surface); }
-    .ss-img { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); }
-  </style>
-</head>
-<body>
-  <div class="wrap">
-    <div class="topbar">
-      <div>
-        <div class="brand">Growth Store</div>
-        <div class="sub">Top-Up Wallet • 6 Hours Approval • Instant Order</div>
-      </div>
-      <a class="channel-btn" href="https://www.instagram.com/channel/AbZodKA5-0micmpu/" target="_blank" rel="noopener">
-        Instagram Channel
-      </a>
-    </div>
-
-    <div id="usernameGate" class="card" style="margin-top: 16px;">
-      <h2>Pehle Apna Username Save Karein</h2>
-      <p class="sub">Top-up aur order karne ke liye apna username daal kar save karein.</p>
-      <form id="usernameForm">
-        <label>Username</label>
-        <input type="text" id="gateUsername" placeholder="e.g. rohit123" required />
-        <button type="submit" class="btn btn-blue">Save Username & Continue</button>
-      </form>
-      <div id="gateMsg" class="msg"></div>
-    </div>
-
-    <div id="mainApp" class="hidden">
-      <div class="user-bar">
-        <div>User: <strong id="activeUserLabel"></strong></div>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span class="wallet-pill">Wallet Balance: <span id="walletBalanceText">₹0</span></span>
-          <button type="button" class="btn btn-light btn-sm" onclick="changeUsername()">Change User</button>
-        </div>
-      </div>
-
-      <div class="tabs">
-        <button id="tabTopup" class="tab-btn active" onclick="switchTab('topup')">Top-Up Wallet</button>
-        <button id="tabOrder" class="tab-btn" onclick="switchTab('order')">Place Order</button>
-        <button id="tabAdmin" class="tab-btn" onclick="switchTab('admin')">Admin Panel</button>
-      </div>
-
       <div id="topupSection" class="card">
         <h2>Wallet Top-Up</h2>
         <p class="sub">Pehle top-up amount daalein, QR scan karke payment karein, phir UTR aur screenshot bhejein. Top-up <strong>Pending</strong> mein jayega aur <strong>6 ghante ke andar</strong> complete ho jayega.</p>
@@ -185,10 +39,11 @@
           </div>
           <div id="topupFinalMsg" class="msg"></div>
         </div>
-                </div>
-                      <div id="orderSection" class="card hidden">
+      </div>
+
+      <div id="orderSection" class="card hidden">
         <h2>Place Order</h2>
-        <p class="sub">Top-up balance se order lagayein (ya order details bhej kar record karein).</p>
+        <p class="sub">Top-up balance se order lagayein aur apni history mein track karein.</p>
 
         <form id="orderForm">
           <div class="grid-2">
@@ -223,8 +78,27 @@
         <div id="orderMsg" class="msg"></div>
       </div>
 
+      <div id="myHistoryCard" class="card">
+        <h3>Meri History (<span id="historyUserLabel">User</span>)</h3>
+        <p class="sub">Yahan sirf aapke khud ke top-up aur order records dikhenge.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Service</th>
+                <th>Qty</th>
+                <th>Amount</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="customerHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+
       <div id="adminSection" class="card hidden">
-        <h2>Admin Panel</h2>
+        <h2>Admin Panel (All Users History)</h2>
         <div id="pinBox">
           <label>Enter Admin PIN</label>
           <input type="password" id="adminPin" maxlength="10" placeholder="Enter PIN" />
@@ -258,10 +132,8 @@
         </div>
       </div>
     </div>
-  </div>
-
+</div>
   <script>
-    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx6fpLJpElnd48mHoTveNaPOD7ryt9iSIPb2-6FmXArCtrt0gHtqwdMYlbgORVA4zzW/exec";
     const ADMIN_PIN = "572732";
 
     const PRICING = {
@@ -286,13 +158,13 @@
     let topupSsName = "";
     let verifiedPin = "";
 
-    function walletKey() {
-      return "growth_wallet_" + (savedUsername || "guest").toLowerCase();
+    function walletKeyFor(user) {
+      return "growth_wallet_" + (user || "guest").toLowerCase();
     }
 
     function loadWalletBalance() {
       try {
-        walletBalance = parseInt(localStorage.getItem(walletKey()) || "0", 10) || 0;
+        walletBalance = parseInt(localStorage.getItem(walletKeyFor(savedUsername)) || "0", 10) || 0;
       } catch (_) {
         walletBalance = 0;
       }
@@ -301,7 +173,7 @@
 
     function saveWalletBalance(val) {
       walletBalance = Math.max(0, parseInt(val, 10) || 0);
-      try { localStorage.setItem(walletKey(), String(walletBalance)); } catch (_) {}
+      try { localStorage.setItem(walletKeyFor(savedUsername), String(walletBalance)); } catch (_) {}
       document.getElementById("walletBalanceText").textContent = "₹" + walletBalance;
     }
 
@@ -315,8 +187,10 @@
         document.getElementById("usernameGate").classList.add("hidden");
         document.getElementById("mainApp").classList.remove("hidden");
         document.getElementById("activeUserLabel").textContent = savedUsername;
+        document.getElementById("historyUserLabel").textContent = savedUsername;
         loadWalletBalance();
         syncServices();
+        renderCustomerHistory();
       } else {
         document.getElementById("usernameGate").classList.remove("hidden");
         document.getElementById("mainApp").classList.add("hidden");
@@ -352,6 +226,11 @@
       document.getElementById("topupSection").classList.toggle("hidden", !isTopup);
       document.getElementById("orderSection").classList.toggle("hidden", !isOrder);
       document.getElementById("adminSection").classList.toggle("hidden", !isAdmin);
+
+      if (isAdmin && verifiedPin !== ADMIN_PIN) {
+        document.getElementById("adminDashboard").classList.add("hidden");
+        document.getElementById("pinBox").classList.remove("hidden");
+      }
     }
 
     document.getElementById("topupAmountForm").addEventListener("submit", function (e) {
@@ -392,37 +271,54 @@
       reader.readAsDataURL(file);
     }
 
-    async function postToSheet(payload) {
+    function recordsKey() {
+      return "growth_store_records_v1";
+    }
+
+    function getAllRecords() {
       try {
-        const res = await fetch(WEB_APP_URL, {
-          method: "POST",
-          body: JSON.stringify(payload)
-        });
-        const text = await res.text();
-        try {
-          const data = JSON.parse(text);
-          if (data && data.ok === false) {
-            throw new Error(data.error || "Save nahi ho paya.");
-          }
-          return { ok: true, id: data.id || "" };
-        } catch (_) {
-          return { ok: true, id: "" };
-        }
+        return JSON.parse(localStorage.getItem(recordsKey()) || "[]");
       } catch (_) {
-        const fallbackPayload = Object.assign({}, payload);
-        if (typeof fallbackPayload.screenshot === "string" && fallbackPayload.screenshot.length > 40000) {
-          fallbackPayload.screenshot = topupSsName || "Uploaded";
-        }
-        await fetch(WEB_APP_URL, {
-          method: "POST",
-          mode: "no-cors",
-          body: JSON.stringify(fallbackPayload)
-        });
-        return { ok: true, id: "" };
+        return [];
       }
     }
 
-    async function submitTopupRequest() {
+    function saveAllRecords(list) {
+      try {
+        localStorage.setItem(recordsKey(), JSON.stringify(list));
+      } catch (_) {}
+    }
+
+    function renderCustomerHistory() {
+      const box = document.getElementById("customerHistoryBody");
+      if (!box || !savedUsername) return;
+      const mine = getAllRecords().filter(
+        r => (r.username || "").trim().toLowerCase() === savedUsername.trim().toLowerCase()
+      );
+      if (!mine.length) {
+        box.innerHTML = `<tr><td colspan="5">Abhi aapki koi history nahi hai.</td></tr>`;
+        return;
+      }
+      box.innerHTML = mine.slice().reverse().map(r => `
+        <tr>
+          <td>${r.id}</td>
+          <td>${r.platform} — ${r.service}</td>
+          <td>${r.qty}</td>
+          <td>₹${r.amount}</td>
+          <td><strong>${r.status}</strong></td>
+        </tr>
+      `).join("");
+    }
+
+    function showMsg(id, text, ok) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = text;
+      el.className = "msg " + (ok ? "ok" : "err");
+      el.style.display = "block";
+    }
+
+    function submitTopupRequest() {
       if (pendingTopupAmt < 1) {
         showMsg("topupFinalMsg", "Pehle top-up amount daal kar QR dikhayein.", false);
         return;
@@ -441,37 +337,38 @@
       btn.disabled = true;
       btn.textContent = "Submitting...";
 
-      const payload = {
-        action: "createOrder",
+      const amtToSave = pendingTopupAmt;
+      const newRec = {
+        id: "TU" + Date.now().toString().slice(-6),
         username: savedUsername,
         platform: "Wallet Top-Up",
         service: "Top-Up (6h Approval)",
-        link: `TopUp | User: ${savedUsername} | ETA: 6 Hours`,
-        quantity: 1,
-        amount: pendingTopupAmt,
+        link: "User: " + savedUsername,
+        qty: 1,
+        amount: amtToSave,
         utr: utr,
-        screenshot: topupSsData.length < 45000 ? topupSsData : (topupSsName || "Uploaded"),
-        status: "Pending"
+        screenshot: topupSsData,
+        status: "Pending",
+        type: "topup"
       };
 
-      try {
-        const res = await postToSheet(payload);
-        if (res.ok) {
-          showMsg(
-            "topupFinalMsg",
-            `Top-Up ₹${pendingTopupAmt} Pending mein submit ho gaya! 6 ghante ke andar complete kar diya jayega.`,
-            true
-          );
-          pendingTopupAmt = 0;
-          document.getElementById("topupAmountForm").reset();
-          document.getElementById("topupQrStage").classList.add("hidden");
-        }
-      } catch (err) {
-        showMsg("topupFinalMsg", "Error: " + err.message, false);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Submit Top-Up (Pending — Within 6 Hours)";
-      }
+      const list = getAllRecords();
+      list.push(newRec);
+      saveAllRecords(list);
+
+      pendingTopupAmt = 0;
+      document.getElementById("topupAmountForm").reset();
+      document.getElementById("topupQrStage").classList.add("hidden");
+      showMsg(
+        "topupStep1Msg",
+        `Top-Up ₹${amtToSave} Pending mein save ho gaya! Admin approve karte hi wallet balance mein jud jayega.`,
+        true
+      );
+      renderCustomerHistory();
+      if (verifiedPin === ADMIN_PIN) loadOrders();
+
+      btn.disabled = false;
+      btn.textContent = "Submit Top-Up (Pending — Within 6 Hours)";
     }
 
     function syncServices() {
@@ -489,86 +386,75 @@
       const service = document.getElementById("service").value;
       const rule = PRICING[platform][service];
       const qty = parseInt(document.getElementById("quantity").value, 10) || 0;
+      document.getElementById("minHint").textContent = rule.label;
 
-      document.getElementById("minHint").textContent =
-        `${rule.label} — Minimum required: ${rule.min}`;
-
-      const rawAmount = (qty / rule.per) * rule.rate;
-      const finalAmount = qty > 0 ? Math.max(1, Math.ceil(rawAmount)) : 0;
-
-      document.getElementById("amount").value = finalAmount;
-      document.getElementById("amountDisplay").textContent = "₹" + finalAmount;
+      let amount = 0;
+      if (qty >= rule.min && qty > 0) {
+        amount = Math.ceil((qty / rule.per) * rule.rate);
+      }
+      document.getElementById("amountDisplay").textContent = "₹" + amount;
+      document.getElementById("amount").value = String(amount);
+      return { rule, qty, amount };
     }
 
-    document.getElementById("orderForm").addEventListener("submit", async function (e) {
+    document.getElementById("orderForm").addEventListener("submit", function (e) {
       e.preventDefault();
+      const { rule, qty, amount } = onServiceOrQtyChange();
       const platform = document.getElementById("platform").value;
       const service = document.getElementById("service").value;
       const link = document.getElementById("link").value.trim();
-      const qty = parseInt(document.getElementById("quantity").value, 10) || 0;
-      const rule = PRICING[platform][service];
 
       if (qty < rule.min) {
-        showMsg("orderMsg", `${platform} ${service} ke liye minimum quantity ${rule.min} honi chahiye.`, false);
+        showMsg("orderMsg", `Minimum quantity ${rule.min} honi chahiye.`, false);
         return;
       }
-
-      const amount = parseInt(document.getElementById("amount").value, 10) || 0;
+      if (amount <= 0) {
+        showMsg("orderMsg", "Sahi quantity daalein.", false);
+        return;
+      }
       if (walletBalance < amount) {
         showMsg(
           "orderMsg",
-          `Wallet balance kam hai (Available: ₹${walletBalance}, Required: ₹${amount}). Pehle Top-Up Wallet tab se paise jodein.`,
+          `Wallet balance kam hai (Available: ₹${walletBalance}, Required: ₹${amount}). Pehle Top-Up karein.`,
           false
         );
         return;
       }
 
-      const btn = document.getElementById("placeOrderBtn");
-      btn.disabled = true;
-      btn.textContent = "Placing Order...";
+      saveWalletBalance(walletBalance - amount);
 
-      const payload = {
-        action: "createOrder",
+      const newOrder = {
+        id: "ORD" + Date.now().toString().slice(-6),
         username: savedUsername,
         platform: platform,
         service: service,
-        link: `${link} | User: ${savedUsername}`,
-        quantity: qty,
+        link: link,
+        qty: qty,
         amount: amount,
-        utr: "WALLET",
-        screenshot: "Wallet Balance",
-        status: "In Progress"
+        utr: "-",
+        screenshot: "",
+        status: "Processing",
+        type: "order"
       };
 
-      try {
-        const res = await postToSheet(payload);
-        if (res.ok) {
-          saveWalletBalance(walletBalance - amount);
-          showMsg("orderMsg", `Order placed (₹${amount} wallet se cut). Status: In Progress.`, true);
-          document.getElementById("orderForm").reset();
-          syncServices();
-        }
-      } catch (err) {
-        showMsg("orderMsg", "Error: " + err.message, false);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Place Order";
-      }
-    });
+      const list = getAllRecords();
+      list.push(newOrder);
+      saveAllRecords(list);
 
-    function showMsg(id, text, ok) {
-      const el = document.getElementById(id);
-      el.textContent = text;
-      el.className = "msg " + (ok ? "ok" : "err");
-    }
+      showMsg("orderMsg", `Order ${newOrder.id} ₹${amount} ke saath lag gaya!`, true);
+      document.getElementById("link").value = "";
+      renderCustomerHistory();
+      if (verifiedPin === ADMIN_PIN) loadOrders();
+    });
 
     function unlockAdmin() {
       const pin = document.getElementById("adminPin").value.trim();
       if (pin !== ADMIN_PIN) {
-        showMsg("pinMsg", "Galat PIN!", false);
+        showMsg("pinMsg", "Galat Admin PIN.", false);
         return;
       }
       verifiedPin = pin;
+      document.getElementById("pinMsg").style.display = "none";
       document.getElementById("pinBox").classList.add("hidden");
       document.getElementById("adminDashboard").classList.remove("hidden");
       loadOrders();
@@ -577,119 +463,81 @@
     function lockAdmin() {
       verifiedPin = "";
       document.getElementById("adminPin").value = "";
+      document.getElementById("ordersBody").innerHTML = "";
       document.getElementById("adminDashboard").classList.add("hidden");
       document.getElementById("pinBox").classList.remove("hidden");
     }
 
-    async function loadOrders() {
-      showMsg("adminMsg", "Records load ho rahe hain...", true);
-      try {
-        const res = await fetch(`${WEB_APP_URL}?action=getOrders&pin=${encodeURIComponent(verifiedPin)}`);
-        const data = await res.json();
-        if (!data.ok) {
-          showMsg("adminMsg", data.error || "Load failed.", false);
-          return;
-        }
-        renderOrders(data.orders || []);
-        showMsg("adminMsg", "Records updated.", true);
-      } catch (err) {
-        showMsg("adminMsg", "Error: " + err.message, false);
-      }
-    }
-
-    function extractUsernameAndCleanLink(rawLink, explicitUser) {
-      if (explicitUser) return { user: explicitUser, cleanLink: rawLink };
-      const str = String(rawLink || "");
-      const marker = " | User: ";
-      const idx = str.indexOf(marker);
-      if (idx !== -1) {
-        return {
-          cleanLink: str.slice(0, idx),
-          user: str.slice(idx + marker.length).split(" | ")[0]
-        };
-      }
-      return { user: "-", cleanLink: str };
-    }
-
-    function renderScreenshotCell(val) {
-      const s = String(val || "").trim();
-      if (!s) return "-";
-      if (s.startsWith("data:image/") || /^https?:\/\//i.test(s)) {
-        return `<a href="${escAttr(s)}" target="_blank" rel="noopener"><img class="ss-img" src="${escAttr(s)}" alt="SS" /></a>`;
-      }
-      return esc(s);
-    }
-
-    function renderOrders(orders) {
+    function loadOrders() {
+      if (verifiedPin !== ADMIN_PIN) return;
       const tbody = document.getElementById("ordersBody");
-      tbody.innerHTML = "";
-      if (!orders.length) {
+      const list = getAllRecords();
+      showMsg("adminMsg", "Records updated.", true);
+
+      if (!list.length) {
         tbody.innerHTML = `<tr><td colspan="10">Koi record nahi mila.</td></tr>`;
         return;
       }
 
-      orders.forEach(o => {
-        const st = o.status || "Pending";
-        const parsed = extractUsernameAndCleanLink(o.link, o.username);
-        const isValidUrl = /^https?:\/\//i.test(parsed.cleanLink);
-        const linkCell = isValidUrl
-          ? `<a href="${escAttr(parsed.cleanLink)}" target="_blank" rel="noopener">Open</a>`
-          : esc(parsed.cleanLink || "-");
+      tbody.innerHTML = list.slice().reverse().map(r => {
+        const ssHtml = r.screenshot
+          ? `<img class="ss-img" src="${r.screenshot}" alt="SS" />`
+          : "-";
+        const actionHtml = (r.type === "topup" && r.status === "Pending")
+          ? `<button type="button" class="btn btn-blue btn-sm" onclick="approveTopup('${r.id}')">Approve</button>`
+          : (r.status !== "Completed"
+              ? `<button type="button" class="btn btn-light btn-sm" onclick="markCompleted('${r.id}')">Complete</button>`
+              : "Done");
 
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${esc(o.id || "")}</td>
-          <td><strong>${esc(parsed.user)}</strong></td>
-          <td>${esc(o.platform || "")} - ${esc(o.service || "")}</td>
-          <td>${linkCell}</td>
-          <td>${esc(o.quantity || "")}</td>
-          <td>₹${esc(o.amount || "")}</td>
-          <td><strong>${esc(o.utr || "")}</strong></td>
-          <td>${renderScreenshotCell(o.screenshot)}</td>
-          <td>
-            <select id="st_${escAttr(o.id || "")}">
-              <option value="Pending" ${st === "Pending" ? "selected" : ""}>Pending</option>
-              <option value="In Progress" ${st === "In Progress" ? "selected" : ""}>In Progress</option>
-              <option value="Completed" ${st === "Completed" ? "selected" : ""}>Completed</option>
-              <option value="Cancelled" ${st === "Cancelled" ? "selected" : ""}>Cancelled</option>
-            </select>
-          </td>
-          <td><button class="btn btn-sm" onclick="updateStatus('${escJs(o.id || "")}')">Save</button></td>
+        return `
+          <tr>
+            <td>${r.id}</td>
+            <td><strong>${r.username}</strong></td>
+            <td>${r.platform}<br><small>${r.service}</small></td>
+            <td style="word-break:break-all;">${r.link}</td>
+            <td>${r.qty}</td>
+            <td>₹${r.amount}</td>
+            <td>${r.utr}</td>
+            <td>${ssHtml}</td>
+            <td><strong>${r.status}</strong></td>
+            <td>${actionHtml}</td>
+          </tr>
         `;
-        tbody.appendChild(tr);
-      });
+      }).join("");
     }
 
-    async function updateStatus(orderId) {
-      const sel = document.getElementById("st_" + orderId);
-      const newStatus = sel ? sel.value : "Completed";
-      try {
-        await fetch(WEB_APP_URL, {
-          method: "POST",
-          mode: "no-cors",
-          body: JSON.stringify({
-            action: "updateStatus",
-            pin: verifiedPin,
-            id: orderId,
-            status: newStatus
-          })
-        });
-        showMsg("adminMsg", `${orderId} -> ${newStatus}`, true);
-        setTimeout(loadOrders, 800);
-      } catch (err) {
-        showMsg("adminMsg", "Error: " + err.message, false);
+    function approveTopup(id) {
+      if (verifiedPin !== ADMIN_PIN) return;
+      const list = getAllRecords();
+      const item = list.find(x => x.id === id);
+      if (!item || item.status === "Approved") return;
+
+      item.status = "Approved";
+      saveAllRecords(list);
+
+      const addAmt = parseInt(item.amount, 10) || 0;
+      if ((item.username || "").toLowerCase() === (savedUsername || "").toLowerCase()) {
+        saveWalletBalance(walletBalance + addAmt);
+      } else {
+        const key = walletKeyFor(item.username);
+        const prev = parseInt(localStorage.getItem(key) || "0", 10) || 0;
+        localStorage.setItem(key, String(prev + addAmt));
       }
+
+      loadOrders();
+      renderCustomerHistory();
     }
 
-    function esc(s) {
-      return String(s).replace(/[&<>"']/g, m => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
+    function markCompleted(id) {
+      if (verifiedPin !== ADMIN_PIN) return;
+      const list = getAllRecords();
+      const item = list.find(x => x.id === id);
+      if (!item) return;
+      item.status = "Completed";
+      saveAllRecords(list);
+      loadOrders();
+      renderCustomerHistory();
     }
-    function escAttr(s) { return String(s).replace(/"/g, "&quot;"); }
-    function escJs(s) { return String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'"); }
-
-    initUsernameGate();
   </script>
 </body>
 </html>
