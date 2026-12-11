@@ -3,16 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Growth Store — Wallet Top-Up & Orders</title>
+  <title>Prime Growth — SMM Panel</title>
   <style>
     :root {
-      --bg: #ffffff;
-      --surface: #f8fafc;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --muted: #64748b;
-      --primary: #111827;
-      --accent: #2563eb;
+      --bg: #f3f7f4;
+      --card: #ffffff;
+      --soft: #eef8f1;
+      --border: #d9e7dd;
+      --text: #111827;
+      --muted: #5b6b62;
+      --green: #16a34a;
+      --green-dark: #15803d;
       --ok-bg: #dcfce7;
       --ok-text: #166534;
       --err-bg: #fee2e2;
@@ -20,267 +21,359 @@
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, Arial, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); }
-    .wrap { max-width: 920px; margin: 0 auto; padding: 18px 14px 56px; }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 14px 14px 64px; }
+
     .topbar {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 20;
+      display: flex; justify-content: space-between; align-items: center;
+      background: #ffffff; border: 1px solid var(--border); border-radius: 14px;
+      padding: 10px 14px; box-shadow: 0 4px 14px rgba(22, 163, 74, 0.08);
     }
-    .brand { font-size: 20px; font-weight: 800; }
-    .sub { font-size: 13px; color: var(--muted); }
-    .channel-btn {
-      display: inline-block; text-decoration: none; background: var(--surface);
-      color: var(--text); border: 1px solid var(--border); padding: 8px 12px;
-      border-radius: 8px; font-size: 13px; font-weight: 600;
+    .brand-box { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      color: #ffffff; font-weight: 900; font-size: 18px;
+      display: flex; align-items: center; justify-content: center;
     }
-    .user-bar {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 10px; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 10px; padding: 12px 14px; margin-top: 14px; font-size: 13px;
+    .brand-title { font-size: 16px; font-weight: 800; color: var(--green-dark); line-height: 1.1; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+
+    .menu-area { position: relative; display: flex; align-items: center; gap: 8px; }
+    .dots-btn {
+      width: 38px; height: 38px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--soft);
+      color: var(--text); font-size: 20px; font-weight: 800;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
     }
-    .wallet-pill {
-      background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
-      padding: 6px 10px; border-radius: 8px; font-weight: 700;
+    .dots-menu {
+      position: absolute; right: 0; top: 46px; min-width: 190px;
+      background: #ffffff; border: 1px solid var(--border); border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(17, 24, 39, 0.14); padding: 6px; z-index: 40;
     }
-    .tabs { display: flex; gap: 8px; margin: 14px 0; }
-    .tab-btn {
-      flex: 1; padding: 11px; border: 1px solid var(--border); border-radius: 8px;
-      background: var(--surface); color: var(--text); font-weight: 700; cursor: pointer;
+    .dots-item {
+      width: 100%; text-align: left; background: transparent; border: none;
+      padding: 10px 12px; border-radius: 8px; font-size: 13px; font-weight: 700;
+      color: var(--text); cursor: pointer; display: block;
     }
-    .tab-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    .dots-item:hover { background: var(--soft); color: var(--green-dark); }
+
     .card {
-      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
-      padding: 18px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px; margin-top: 14px; box-shadow: 0 4px 14px rgba(17, 24, 39, 0.04);
     }
-    h2, h3 { margin: 0 0 10px; }
+    .stat-card {
+      display: flex; align-items: center; gap: 14px;
+      background: #ffffff; border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px 16px; margin-top: 12px; box-shadow: 0 4px 14px rgba(17, 24, 39, 0.04);
+    }
+    .stat-icon {
+      width: 48px; height: 48px; border-radius: 12px; background: var(--soft);
+      border-left: 4px solid var(--green); display: flex; align-items: center;
+      justify-content: center; font-size: 22px; flex-shrink: 0;
+    }
+    .stat-body {
+      flex: 1; background: var(--soft); border-radius: 12px; padding: 10px 14px;
+      border-left: 3px solid var(--green);
+    }
+    .stat-val { font-size: 20px; font-weight: 800; color: var(--green-dark); }
+    .stat-lbl { font-size: 13px; font-weight: 700; color: var(--text); margin-top: 2px; }
+
+    h2, h3 { margin: 0 0 8px; }
     h2 { font-size: 18px; }
-    h3 { font-size: 16px; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
-    label { display: block; font-size: 13px; font-weight: 600; margin-top: 10px; margin-bottom: 4px; }
+    h3 { font-size: 15px; }
+    .sub { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
+    label { display: block; font-size: 13px; font-weight: 700; color: var(--green-dark); margin-top: 10px; margin-bottom: 4px; }
     input, select {
-      width: 100%; padding: 10px 11px; border: 1px solid var(--border);
-      border-radius: 8px; font-size: 14px; background: #ffffff; color: var(--text);
+      width: 100%; padding: 11px 12px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 14px; background: var(--soft); color: var(--text);
     }
-    .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
-    .price-box {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-      padding: 12px 14px; margin-top: 12px; display: flex; justify-content: space-between;
-      align-items: center; font-weight: 700;
+    .hint { font-size: 12px; color: var(--muted); margin-top: 5px; }
+
+    .nav-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    .nav-btn {
+      padding: 11px 8px; border-radius: 11px; border: 1px solid var(--border);
+      background: #ffffff; color: var(--text); font-weight: 700; font-size: 13px; cursor: pointer;
     }
-    .qr-stage {
-      margin-top: 16px; border: 1px solid var(--border); border-radius: 12px;
-      padding: 18px; background: var(--surface); text-align: center;
+    .nav-btn.active { background: var(--green); color: #ffffff; border-color: var(--green); }
+
+    .mode-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .mode-btn {
+      padding: 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--soft); color: var(--text); font-weight: 700; font-size: 13px; cursor: pointer;
     }
-    .qr-passport-img {
-      width: 175px;
-      height: 225px;
-      object-fit: contain;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px;
-      margin: 10px auto 12px;
-      display: block;
-    }
-    .preview-thumb {
-      max-width: 180px; max-height: 180px; border-radius: 8px;
-      border: 1px solid var(--border); margin-top: 8px; display: none;
-    }
+    .mode-btn.active { background: var(--green-dark); color: #ffffff; border-color: var(--green-dark); }
+
     .btn {
-      margin-top: 14px; padding: 11px 16px; border: none; border-radius: 8px;
-      background: var(--primary); color: #ffffff; font-weight: 700; font-size: 14px; cursor: pointer;
+      width: 100%; margin-top: 14px; padding: 12px 16px; border: none; border-radius: 11px;
+      background: var(--green); color: #ffffff; font-weight: 800; font-size: 14px; cursor: pointer;
     }
-    .btn-blue { background: var(--accent); }
-    .btn-light {
-      background: var(--surface); color: var(--text); border: 1px solid var(--border); margin-left: 8px;
+    .btn:hover { background: var(--green-dark); }
+    .btn-outline {
+      background: #ffffff; color: var(--green-dark); border: 1px solid var(--green);
     }
-    .btn-sm { margin-top: 0; padding: 6px 10px; font-size: 12px; }
-    .msg { margin-top: 12px; padding: 10px 12px; border-radius: 8px; font-size: 13px; display: none; }
+    .btn-sm { width: auto; margin-top: 0; padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+    .qr-box {
+      margin-top: 14px; border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; background: var(--soft); text-align: center;
+    }
+    .qr-img {
+      width: 170px; height: 215px; object-fit: contain; background: #ffffff;
+      border: 1px solid var(--border); border-radius: 10px; padding: 8px;
+      margin: 8px auto; display: block;
+    }
+    .preview-img {
+      max-width: 180px; max-height: 180px; border-radius: 10px;
+      border: 1px solid var(--border); margin-top: 10px; display: none;
+    }
+    .charge-box {
+      margin-top: 12px; padding: 12px 14px; border-radius: 10px;
+      background: var(--soft); border: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; font-weight: 800;
+    }
+    .msg { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 13px; display: none; }
     .msg.ok { display: block; background: var(--ok-bg); color: var(--ok-text); }
     .msg.err { display: block; background: var(--err-bg); color: var(--err-text); }
-    .hidden { display: none; }
-    .table-wrap { overflow-x: auto; margin-top: 12px; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .hidden { display: none !important; }
+
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th, td { border: 1px solid var(--border); padding: 8px; text-align: left; vertical-align: top; }
-    th { background: var(--surface); }
-    .ss-img { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); }
+    th { background: var(--soft); color: var(--green-dark); }
+    .ss-thumb {
+      width: 68px; height: 68px; object-fit: cover; border-radius: 8px;
+      border: 1px solid var(--border); cursor: pointer; display: block;
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="topbar">
-      <div>
-        <div class="brand">Growth Store</div>
-        <div class="sub">Top-Up Wallet • 6 Hours Approval • Instant Order</div>
+      <div class="brand-box">
+        <div class="brand-badge">P</div>
+        <div>
+          <div class="brand-title">PRIME GROWTH</div>
+          <div class="brand-sub">Simple SMM Panel</div>
+        </div>
       </div>
-      <a class="channel-btn" href="https://www.instagram.com/channel/AbZodKA5-0micmpu/" target="_blank" rel="noopener">
-        Instagram Channel
-      </a>
+
+      <div class="menu-area">
+        <button type="button" class="dots-btn" onclick="toggleDotsMenu(event)" title="Menu">⋮</button>
+        <div id="dotsMenu" class="dots-menu hidden">
+          <button type="button" class="dots-item" onclick="openPanelFromMenu('panel938933')">Panel (938933)</button>
+          <button type="button" class="dots-item" onclick="openPanelFromMenu('admin572732')">Admin Panel (572732)</button>
+          <button type="button" class="dots-item" id="menuLogoutBtn" onclick="logoutCustomer()">Logout</button>
+        </div>
+      </div>
     </div>
 
-    <div id="usernameGate" class="card" style="margin-top: 16px;">
-      <h2>Pehle Apna Username Save Karein</h2>
-      <p class="sub">Top-up aur order karne ke liye apna username daal kar save karein.</p>
-      <form id="usernameForm">
-        <label>Username</label>
-        <input type="text" id="gateUsername" placeholder="e.g. rohit123" required />
-        <button type="submit" class="btn btn-blue">Save Username & Continue</button>
+    <div id="loginCard" class="card">
+      <h2>Customer Login</h2>
+      <p class="sub">Apna mobile number aur 4-character password daalein. Pehli baar aaye hain toh naya account ban jayega.</p>
+      <form id="authForm">
+        <label>Mobile Number</label>
+        <input type="tel" id="loginPhone" placeholder="10 digit mobile number" maxlength="15" required />
+
+        <label>4-Word / 4-Digit Password</label>
+        <input type="password" id="loginPass" placeholder="Exact 4 characters" minlength="4" maxlength="4" required />
+
+        <button type="submit" class="btn">Login / Open Account</button>
       </form>
-      <div id="gateMsg" class="msg"></div>
+      <div id="authMsg" class="msg"></div>
     </div>
 
-    <div id="mainApp" class="hidden">
-      <div class="user-bar">
-        <div>User: <strong id="activeUserLabel"></strong></div>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span class="wallet-pill">Wallet Balance: <span id="walletBalanceText">₹0</span></span>
-          <button type="button" class="btn btn-light btn-sm" onclick="changeUsername()">Change User</button>
+    <div id="appArea" class="hidden">
+      <div class="stat-card">
+        <div class="stat-icon">👤</div>
+        <div class="stat-body">
+          <div class="stat-val" id="welcomeUserText">User</div>
+          <div class="stat-lbl">Welcome To Prime Growth (<span id="activePhoneText"></span>)</div>
         </div>
       </div>
 
-      <div class="tabs">
-        <button id="tabTopup" class="tab-btn active" onclick="switchTab('topup')">Top-Up Wallet</button>
-        <button id="tabOrder" class="tab-btn" onclick="switchTab('order')">Place Order</button>
-        <button id="tabAdmin" class="tab-btn" onclick="switchTab('admin')">Admin Panel</button>
-      </div>
-            <div id="topupSection" class="card">
-        <h2>Wallet Top-Up</h2>
-        <p class="sub">Pehle top-up amount daalein, QR scan karke payment karein, phir UTR aur screenshot bhejein. Top-up <strong>Pending</strong> mein jayega aur <strong>6 ghante ke andar</strong> complete ho jayega.</p>
-
-        <form id="topupAmountForm">
-          <label>Top-Up Amount (₹)</label>
-          <input type="number" id="topupAmount" min="1" step="1" value="100" required />
-          <button type="submit" class="btn btn-blue">Show QR Code for Top-Up</button>
-        </form>
-        <div id="topupStep1Msg" class="msg"></div>
-
-        <div id="topupQrStage" class="qr-stage hidden">
-          <h3>QR Code Scan Karein</h3>
-          <img class="qr-passport-img" src="./qr.jpg" alt="Payment QR Code" onerror="handleQrError(this)" />
-          <div id="qrMissingNote" class="hint hidden" style="color:#991b1b;">
-            Repo mein qr.jpg file upload karein taaki QR image dikhe.
-          </div>
-          <div class="sub" style="margin-bottom:12px;">
-            Top-Up Amount: <strong id="qrTopupAmtText">₹0</strong> | User: <strong id="qrTopupUserText"></strong><br />
-            Status: <strong>Pending</strong> (6 ghante ke andar complete hoga)
-          </div>
-
-          <div class="grid-2" style="text-align:left;">
-            <div>
-              <label>UTR Number</label>
-              <input type="text" id="topupUtr" placeholder="Enter UTR number" required />
-            </div>
-            <div>
-              <label>Payment Screenshot</label>
-              <input type="file" id="topupSsFile" accept="image/*" onchange="handleTopupSs(this)" required />
-            </div>
-          </div>
-          <img id="topupSsPreview" class="preview-thumb" alt="Screenshot Preview" />
-
-          <div style="text-align:center;">
-            <button type="button" class="btn btn-blue" id="submitTopupBtn" onclick="submitTopupRequest()">
-              Submit Top-Up (Pending — Within 6 Hours)
-            </button>
-          </div>
-          <div id="topupFinalMsg" class="msg"></div>
+      <div class="stat-card">
+        <div class="stat-icon">💳</div>
+        <div class="stat-body">
+          <div class="stat-val" id="userSpentText">₹0</div>
+          <div class="stat-lbl">Total Spent (Aapki ID)</div>
         </div>
       </div>
 
-      <div id="orderSection" class="card hidden">
-        <h2>Place Order</h2>
-        <p class="sub">Top-up balance se order lagayein aur apni history mein track karein.</p>
+      <div class="stat-card">
+        <div class="stat-icon">📦</div>
+        <div class="stat-body">
+          <div class="stat-val" id="userOrdersCountText">0</div>
+          <div class="stat-lbl">Total Orders (Aapki ID)</div>
+        </div>
+      </div>
 
+      <div class="stat-card">
+        <div class="stat-icon">💰</div>
+        <div class="stat-body">
+          <div class="stat-val" id="userBalanceText">₹0</div>
+          <div class="stat-lbl">Total Balance (Aapki ID)</div>
+        </div>
+      </div>
+
+      <div class="nav-row">
+        <button type="button" class="nav-btn active" id="btnTabOrder" onclick="switchSection('order')">New Order</button>
+        <button type="button" class="nav-btn" id="btnTabAddPay" onclick="switchSection('addpay')">Add Payment</button>
+        <button type="button" class="nav-btn" id="btnTabHistory" onclick="switchSection('history')">My History</button>
+      </div>
+
+      <div id="orderSection" class="card">
+        <h2>New Order</h2>
+        <p class="sub">Apne wallet balance se order lagayein.</p>
         <form id="orderForm">
-          <div class="grid-2">
-            <div>
-              <label>Platform</label>
-              <select id="platform" onchange="syncServices()" required>
-                <option value="Instagram">Instagram</option>
-                <option value="YouTube">YouTube</option>
-              </select>
-            </div>
-            <div>
-              <label>Service</label>
-              <select id="service" onchange="onServiceOrQtyChange()" required></select>
-            </div>
-          </div>
+          <label>Category</label>
+          <select id="platform" onchange="syncServices()" required>
+            <option value="Instagram">Instagram</option>
+            <option value="YouTube">YouTube</option>
+          </select>
 
-          <label>Target Link (Profile / Post / Reel / Video)</label>
-          <input type="url" id="link" placeholder="https://..." required />
+          <label>Services</label>
+          <select id="service" onchange="calcCharge()" required></select>
+
+          <label>Link</label>
+          <input type="url" id="targetLink" placeholder="https://..." required />
 
           <label>Quantity</label>
-          <input type="number" id="quantity" min="1" step="1" onchange="onServiceOrQtyChange()" oninput="onServiceOrQtyChange()" required />
-          <div id="minHint" class="hint"></div>
+          <input type="number" id="qtyInput" min="1" step="1" oninput="calcCharge()" onchange="calcCharge()" required />
+          <div id="serviceHint" class="hint"></div>
 
-          <div class="price-box">
-            <span>Order Amount</span>
-            <span id="amountDisplay">₹0</span>
+          <div class="charge-box">
+            <span>Charge</span>
+            <span id="chargeText">₹0</span>
           </div>
-          <input type="hidden" id="amount" value="0" />
 
-          <button type="submit" class="btn btn-blue" id="placeOrderBtn">Place Order</button>
+          <button type="submit" class="btn">New Order</button>
         </form>
         <div id="orderMsg" class="msg"></div>
       </div>
+            <div id="addPaySection" class="card hidden">
+        <h2>Add Payment</h2>
+        <p class="sub">QR scan karke payment karein. Ek option mein UTR + Screenshot hai aur dusre mein <strong>Only Screenshot</strong>.</p>
 
-      <div id="myHistoryCard" class="card">
-        <h3>Meri History (<span id="historyUserLabel">User</span>)</h3>
-        <p class="sub">Yahan sirf aapke khud ke top-up aur order records dikhenge.</p>
+        <div class="mode-row">
+          <button type="button" class="mode-btn active" id="modeUtrSs" onclick="setPaymentMode('utr_ss')">UTR + Screenshot</button>
+          <button type="button" class="mode-btn" id="modeOnlySs" onclick="setPaymentMode('only_ss')">Only Screenshot (No UTR)</button>
+        </div>
+
+        <form id="payStepForm">
+          <label>Amount (₹)</label>
+          <input type="number" id="payAmount" min="1" step="1" value="100" required />
+          <button type="submit" class="btn">Show QR Code</button>
+        </form>
+        <div id="payStep1Msg" class="msg"></div>
+
+        <div id="qrPanel" class="qr-box hidden">
+          <h3>Scan QR & Pay</h3>
+          <img src="./qr.jpg" alt="QR Code" class="qr-img" onerror="onQrError(this)" />
+          <div id="qrErrText" class="hint hidden" style="color:#991b1b;">qr.jpg file repo mein upload karein.</div>
+          <div class="sub">Amount: <strong id="qrAmtLabel">₹0</strong> | Mode: <strong id="qrModeLabel">UTR + Screenshot</strong></div>
+
+          <div id="utrFieldWrap">
+            <label>UTR Number</label>
+            <input type="text" id="payUtr" placeholder="Enter UTR number" />
+          </div>
+
+          <label>Payment Screenshot</label>
+          <input type="file" id="paySsInput" accept="image/*" onchange="onPickScreenshot(this)" required />
+          <img id="paySsPreview" class="preview-img" alt="Preview" />
+
+          <button type="button" class="btn" onclick="submitPaymentProof()">Submit Payment (Pending)</button>
+          <div id="payFinalMsg" class="msg"></div>
+        </div>
+      </div>
+
+      <div id="historySection" class="card hidden">
+        <h2>My History</h2>
+        <p class="sub">Sirf aapki ID ke orders aur payments yahan dikhenge.</p>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>ID</th>
-                <th>Service</th>
+                <th>Details</th>
                 <th>Qty</th>
                 <th>Amount</th>
                 <th>Status</th>
               </tr>
             </thead>
-            <tbody id="customerHistoryBody"></tbody>
+            <tbody id="myHistoryBody"></tbody>
           </table>
         </div>
       </div>
+    </div>
 
-      <div id="adminSection" class="card hidden">
-        <h2>Admin Panel (All Users History)</h2>
-        <div id="pinBox">
-          <label>Enter Admin PIN</label>
-          <input type="password" id="adminPin" maxlength="10" placeholder="Enter PIN" />
-          <button type="button" class="btn" onclick="unlockAdmin()">Unlock Panel</button>
-          <div id="pinMsg" class="msg"></div>
-        </div>
+    <div id="adminSection" class="card hidden">
+      <h2>Admin Panel (572732)</h2>
+      <p class="sub">Sabhi users ki history, payment screenshots, top-up approval aur order completion.</p>
 
-        <div id="adminDashboard" class="hidden">
-          <button type="button" class="btn btn-blue" onclick="loadOrders()">Refresh Records</button>
-          <button type="button" class="btn btn-light" onclick="lockAdmin()">Lock</button>
-          <div id="adminMsg" class="msg"></div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>ID</th>
-                  <th>Username</th>
-                  <th>Type & Service</th>
-                  <th>Link / Info</th>
-                  <th>Qty</th>
-                  <th>Amount</th>
-                  <th>UTR</th>
-                  <th>Screenshot</th>
-                  <th>Status</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody id="ordersBody"></tbody>
-            </table>
-          </div>
+      <div id="adminPinBox">
+        <label>Enter Admin PIN</label>
+        <input type="password" id="adminPinInput" placeholder="Enter PIN" maxlength="10" />
+        <button type="button" class="btn" onclick="unlockAdminPanel()">Unlock Admin Panel</button>
+        <button type="button" class="btn btn-outline" onclick="backToMainView()">Back</button>
+        <div id="adminPinMsg" class="msg"></div>
+      </div>
+
+      <div id="adminBodyArea" class="hidden">
+        <button type="button" class="btn btn-sm" onclick="renderAdminRecords()">Refresh</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="lockAdminPanel()">Lock</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="backToMainView()">Back</button>
+        <div id="adminStatusMsg" class="msg"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>User Phone</th>
+                <th>Type & Service</th>
+                <th>Link / Info</th>
+                <th>Qty</th>
+                <th>Amount</th>
+                <th>UTR</th>
+                <th>Screenshot</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="adminRecordsBody"></tbody>
+          </table>
         </div>
+      </div>
+    </div>
+        <div id="panel938933Section" class="card hidden">
+      <h2>Special Panel (938933)</h2>
+      <p class="sub">3-dots menu se khulne wala extra panel.</p>
+
+      <div id="pin938Box">
+        <label>Enter Panel PIN</label>
+        <input type="password" id="pin938Input" placeholder="Enter PIN" maxlength="10" />
+        <button type="button" class="btn" onclick="unlockPanel938()">Open Panel 938933</button>
+        <button type="button" class="btn btn-outline" onclick="backToMainView()">Back</button>
+        <div id="pin938Msg" class="msg"></div>
+      </div>
+
+      <div id="panel938Content" class="hidden">
+        <p class="sub">Panel 938933 unlocked. Yahan se direct balance add ya quick summary dekh sakte hain.</p>
+        <label>Target User Phone</label>
+        <input type="tel" id="quickAddPhone" placeholder="e.g. 9876543210" />
+        <label>Add Balance (₹)</label>
+        <input type="number" id="quickAddAmt" min="1" step="1" placeholder="100" />
+        <button type="button" class="btn" onclick="applyQuickBalance938()">Add Balance to User</button>
+        <button type="button" class="btn btn-outline" onclick="backToMainView()">Back</button>
+        <div id="panel938Msg" class="msg"></div>
       </div>
     </div>
   </div>
 
   <script>
     const ADMIN_PIN = "572732";
+    const PANEL_938_PIN = "938933";
 
     const PRICING = {
       Instagram: {
@@ -297,155 +390,324 @@
       }
     };
 
-    let savedUsername = "";
-    let walletBalance = 0;
-    let pendingTopupAmt = 0;
-    let topupSsData = "";
-    let topupSsName = "";
-    let verifiedPin = "";
+    let currentUser = null;
+    let paymentMode = "utr_ss";
+    let pendingAmount = 0;
+    let pickedSsBase64 = "";
+    let adminUnlocked = false;
+    let panel938Unlocked = false;
 
-    function walletKeyFor(user) {
-      return "growth_wallet_" + (user || "guest").toLowerCase();
+    function getUsersMap() {
+      try { return JSON.parse(localStorage.getItem("pg_users_v1") || "{}"); }
+      catch (_) { return {}; }
+    }
+    function saveUsersMap(map) {
+      try { localStorage.setItem("pg_users_v1", JSON.stringify(map)); }
+      catch (_) {}
+    }
+    function getRecordsList() {
+      try { return JSON.parse(localStorage.getItem("pg_records_v1") || "[]"); }
+      catch (_) { return []; }
+    }
+    function saveRecordsList(list) {
+      try { localStorage.setItem("pg_records_v1", JSON.stringify(list)); }
+      catch (_) {}
+    }
+    function getBalanceFor(phone) {
+      try { return parseInt(localStorage.getItem("pg_bal_" + phone) || "0", 10) || 0; }
+      catch (_) { return 0; }
+    }
+    function setBalanceFor(phone, amt) {
+      const clean = Math.max(0, parseInt(amt, 10) || 0);
+      try { localStorage.setItem("pg_bal_" + phone, String(clean)); }
+      catch (_) {}
+      return clean;
     }
 
-    function loadWalletBalance() {
-      try {
-        walletBalance = parseInt(localStorage.getItem(walletKeyFor(savedUsername)) || "0", 10) || 0;
-      } catch (_) {
-        walletBalance = 0;
+    function showAlert(id, text, ok) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = text;
+      el.className = "msg " + (ok ? "ok" : "err");
+      el.style.display = "block";
+    }
+
+    function toggleDotsMenu(e) {
+      e.stopPropagation();
+      document.getElementById("dotsMenu").classList.toggle("hidden");
+    }
+    document.addEventListener("click", function () {
+      document.getElementById("dotsMenu").classList.add("hidden");
+    });
+
+    function hideAllMainCards() {
+      document.getElementById("loginCard").classList.add("hidden");
+      document.getElementById("appArea").classList.add("hidden");
+      document.getElementById("adminSection").classList.add("hidden");
+      document.getElementById("panel938933Section").classList.add("hidden");
+    }
+
+    function openPanelFromMenu(target) {
+      document.getElementById("dotsMenu").classList.add("hidden");
+      hideAllMainCards();
+      if (target === "admin572732") {
+        document.getElementById("adminSection").classList.remove("hidden");
+        if (adminUnlocked) {
+          document.getElementById("adminPinBox").classList.add("hidden");
+          document.getElementById("adminBodyArea").classList.remove("hidden");
+          renderAdminRecords();
+        } else {
+          document.getElementById("adminBodyArea").classList.add("hidden");
+          document.getElementById("adminPinBox").classList.remove("hidden");
+        }
+      } else if (target === "panel938933") {
+        document.getElementById("panel938933Section").classList.remove("hidden");
+        if (panel938Unlocked) {
+          document.getElementById("pin938Box").classList.add("hidden");
+          document.getElementById("panel938Content").classList.remove("hidden");
+        } else {
+          document.getElementById("panel938Content").classList.add("hidden");
+          document.getElementById("pin938Box").classList.remove("hidden");
+        }
       }
-      document.getElementById("walletBalanceText").textContent = "₹" + walletBalance;
     }
 
-    function saveWalletBalance(val) {
-      walletBalance = Math.max(0, parseInt(val, 10) || 0);
-      try { localStorage.setItem(walletKeyFor(savedUsername), String(walletBalance)); } catch (_) {}
-      document.getElementById("walletBalanceText").textContent = "₹" + walletBalance;
-    }
-
-    function handleQrError(img) {
-      img.style.display = "none";
-      document.getElementById("qrMissingNote").classList.remove("hidden");
-    }
-
-    function initUsernameGate() {
-      if (savedUsername) {
-        document.getElementById("usernameGate").classList.add("hidden");
-        document.getElementById("mainApp").classList.remove("hidden");
-        document.getElementById("activeUserLabel").textContent = savedUsername;
-        document.getElementById("historyUserLabel").textContent = savedUsername;
-        loadWalletBalance();
-        syncServices();
-        renderCustomerHistory();
+    function backToMainView() {
+      hideAllMainCards();
+      if (currentUser) {
+        document.getElementById("appArea").classList.remove("hidden");
+        refreshUserDashboard();
       } else {
-        document.getElementById("usernameGate").classList.remove("hidden");
-        document.getElementById("mainApp").classList.add("hidden");
+        document.getElementById("loginCard").classList.remove("hidden");
       }
     }
 
-    document.getElementById("usernameForm").addEventListener("submit", function (e) {
+    document.getElementById("authForm").addEventListener("submit", function (e) {
       e.preventDefault();
-      const val = document.getElementById("gateUsername").value.trim();
-      if (!val) {
-        showMsg("gateMsg", "Username daalna zaroori hai.", false);
+      const phone = document.getElementById("loginPhone").value.trim();
+      const pass = document.getElementById("loginPass").value;
+
+      if (!phone || pass.length !== 4) {
+        showAlert("authMsg", "Number aur exact 4-character password daalna zaroori hai.", false);
         return;
       }
-      savedUsername = val;
-      initUsernameGate();
+
+      const users = getUsersMap();
+      if (users[phone]) {
+        if (users[phone].pass !== pass) {
+          showAlert("authMsg", "Galat password! Is number ki ID ke liye sahi 4-character password daalein.", false);
+          return;
+        }
+      } else {
+        users[phone] = { pass: pass, createdAt: Date.now() };
+        saveUsersMap(users);
+      }
+
+      currentUser = { phone: phone, pass: pass };
+      document.getElementById("loginPass").value = "";
+      hideAllMainCards();
+      document.getElementById("appArea").classList.remove("hidden");
+      syncServices();
+      refreshUserDashboard();
+      switchSection("order");
     });
 
-    function changeUsername() {
-      document.getElementById("gateUsername").value = savedUsername;
-      document.getElementById("mainApp").classList.add("hidden");
-      document.getElementById("usernameGate").classList.remove("hidden");
+    function logoutCustomer() {
+      currentUser = null;
+      document.getElementById("loginPhone").value = "";
+      document.getElementById("loginPass").value = "";
+      hideAllMainCards();
+      document.getElementById("loginCard").classList.remove("hidden");
     }
 
-    function switchTab(tab) {
-      const isTopup = tab === "topup";
-      const isOrder = tab === "order";
-      const isAdmin = tab === "admin";
+    function refreshUserDashboard() {
+      if (!currentUser) return;
+      const phone = currentUser.phone;
+      const bal = getBalanceFor(phone);
+      const mine = getRecordsList().filter(r => r.phone === phone);
+      const ordersOnly = mine.filter(r => r.type === "order");
+      const spent = ordersOnly.reduce((sum, item) => sum + (parseInt(item.amount, 10) || 0), 0);
 
-      document.getElementById("tabTopup").classList.toggle("active", isTopup);
-      document.getElementById("tabOrder").classList.toggle("active", isOrder);
-      document.getElementById("tabAdmin").classList.toggle("active", isAdmin);
+      document.getElementById("welcomeUserText").textContent = "User " + phone;
+      document.getElementById("activePhoneText").textContent = phone;
+      document.getElementById("userSpentText").textContent = "₹" + spent;
+      document.getElementById("userOrdersCountText").textContent = String(ordersOnly.length);
+      document.getElementById("userBalanceText").textContent = "₹" + bal;
 
-      document.getElementById("topupSection").classList.toggle("hidden", !isTopup);
-      document.getElementById("orderSection").classList.toggle("hidden", !isOrder);
-      document.getElementById("adminSection").classList.toggle("hidden", !isAdmin);
+      renderMyHistory(mine);
+    }
 
-      if (isAdmin && verifiedPin !== ADMIN_PIN) {
-        document.getElementById("adminDashboard").classList.add("hidden");
-        document.getElementById("pinBox").classList.remove("hidden");
+    function switchSection(sec) {
+      document.getElementById("orderSection").classList.toggle("hidden", sec !== "order");
+      document.getElementById("addPaySection").classList.toggle("hidden", sec !== "addpay");
+      document.getElementById("historySection").classList.toggle("hidden", sec !== "history");
+
+      document.getElementById("btnTabOrder").classList.toggle("active", sec === "order");
+      document.getElementById("btnTabAddPay").classList.toggle("active", sec === "addpay");
+      document.getElementById("btnTabHistory").classList.toggle("active", sec === "history");
+    }
+
+    function syncServices() {
+      const platform = document.getElementById("platform").value;
+      const sel = document.getElementById("service");
+      const keys = Object.keys(PRICING[platform]);
+      sel.innerHTML = keys.map(k => `<option value="${k}">${k}</option>`).join("");
+      const first = PRICING[platform][keys[0]];
+      document.getElementById("qtyInput").value = first.min > 1 ? first.min : 1000;
+      calcCharge();
+    }
+
+    function calcCharge() {
+      const platform = document.getElementById("platform").value;
+      const service = document.getElementById("service").value;
+      const rule = PRICING[platform][service];
+      const qty = parseInt(document.getElementById("qtyInput").value, 10) || 0;
+      document.getElementById("serviceHint").textContent = rule.label;
+
+      let amt = 0;
+      if (qty >= rule.min && qty > 0) {
+        amt = Math.ceil((qty / rule.per) * rule.rate);
       }
+      document.getElementById("chargeText").textContent = "₹" + amt;
+      return { rule, qty, amt };
     }
 
-    document.getElementById("topupAmountForm").addEventListener("submit", function (e) {
+    document.getElementById("orderForm").addEventListener("submit", function (e) {
       e.preventDefault();
-      const amt = parseInt(document.getElementById("topupAmount").value, 10) || 0;
+      if (!currentUser) return;
+      const { rule, qty, amt } = calcCharge();
+      const platform = document.getElementById("platform").value;
+      const service = document.getElementById("service").value;
+      const link = document.getElementById("targetLink").value.trim();
+
+      if (qty < rule.min || amt <= 0) {
+        showAlert("orderMsg", `Minimum quantity ${rule.min} honi chahiye.`, false);
+        return;
+      }
+      const bal = getBalanceFor(currentUser.phone);
+      if (bal < amt) {
+        showAlert("orderMsg", `Balance kam hai (Available: ₹${bal}, Needed: ₹${amt}). Add Payment se balance add karein.`, false);
+        return;
+      }
+
+      setBalanceFor(currentUser.phone, bal - amt);
+
+      const list = getRecordsList();
+      const newOrd = {
+        id: "ORD" + Date.now().toString().slice(-6),
+        phone: currentUser.phone,
+        type: "order",
+        platform: platform,
+        service: service,
+        link: link,
+        qty: qty,
+        amount: amt,
+        utr: "-",
+        screenshot: "",
+        status: "Processing"
+      };
+      list.push(newOrd);
+      saveRecordsList(list);
+
+      document.getElementById("targetLink").value = "";
+      showAlert("orderMsg", `Order ${newOrd.id} (₹${amt}) lag gaya!`, true);
+      refreshUserDashboard();
+      if (adminUnlocked) renderAdminRecords();
+    });
+
+    function setPaymentMode(mode) {
+      paymentMode = mode;
+      document.getElementById("modeUtrSs").classList.toggle("active", mode === "utr_ss");
+      document.getElementById("modeOnlySs").classList.toggle("active", mode === "only_ss");
+      document.getElementById("utrFieldWrap").classList.toggle("hidden", mode !== "utr_ss");
+      document.getElementById("qrModeLabel").textContent = mode === "utr_ss" ? "UTR + Screenshot" : "Only Screenshot";
+    }
+
+    function onQrError(img) {
+      img.style.display = "none";
+      document.getElementById("qrErrText").classList.remove("hidden");
+    }
+
+    document.getElementById("payStepForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const amt = parseInt(document.getElementById("payAmount").value, 10) || 0;
       if (amt < 1) {
-        showMsg("topupStep1Msg", "Kam se kam ₹1 top-up amount daalein.", false);
+        showAlert("payStep1Msg", "Kam se kam ₹1 amount daalein.", false);
         return;
       }
-      pendingTopupAmt = amt;
-      document.getElementById("qrTopupAmtText").textContent = "₹" + amt;
-      document.getElementById("qrTopupUserText").textContent = savedUsername;
-      document.getElementById("topupUtr").value = "";
-      document.getElementById("topupSsFile").value = "";
-      topupSsData = "";
-      topupSsName = "";
-      document.getElementById("topupSsPreview").style.display = "none";
-      document.getElementById("topupFinalMsg").style.display = "none";
-      document.getElementById("topupQrStage").classList.remove("hidden");
-      showMsg("topupStep1Msg", "QR code khul gaya hai. Payment karke UTR aur screenshot submit karein.", true);
+      pendingAmount = amt;
+      pickedSsBase64 = "";
+      document.getElementById("payUtr").value = "";
+      document.getElementById("paySsInput").value = "";
+      document.getElementById("paySsPreview").style.display = "none";
+      document.getElementById("qrAmtLabel").textContent = "₹" + amt;
+      document.getElementById("qrModeLabel").textContent = paymentMode === "utr_ss" ? "UTR + Screenshot" : "Only Screenshot";
+      document.getElementById("qrPanel").classList.remove("hidden");
+      showAlert("payStep1Msg", "QR dikh gaya hai. Payment karke proof submit karein.", true);
     });
 
-    function handleTopupSs(input) {
+    function onPickScreenshot(input) {
       const file = input.files && input.files[0];
-      if (!file) {
-        topupSsData = "";
-        topupSsName = "";
-        return;
-      }
-      topupSsName = file.name || "topup_ss.jpg";
+      if (!file) { pickedSsBase64 = ""; return; }
       const reader = new FileReader();
       reader.onload = function (ev) {
-        topupSsData = ev.target.result;
-        const img = document.getElementById("topupSsPreview");
-        img.src = topupSsData;
+        pickedSsBase64 = ev.target.result;
+        const img = document.getElementById("paySsPreview");
+        img.src = pickedSsBase64;
         img.style.display = "block";
       };
       reader.readAsDataURL(file);
     }
 
-    function recordsKey() {
-      return "growth_store_records_v1";
-    }
-
-    function getAllRecords() {
-      try {
-        return JSON.parse(localStorage.getItem(recordsKey()) || "[]");
-      } catch (_) {
-        return [];
-      }
-    }
-
-    function saveAllRecords(list) {
-      try {
-        localStorage.setItem(recordsKey(), JSON.stringify(list));
-      } catch (_) {}
-    }
-
-    function renderCustomerHistory() {
-      const box = document.getElementById("customerHistoryBody");
-      if (!box || !savedUsername) return;
-      const mine = getAllRecords().filter(
-        r => (r.username || "").trim().toLowerCase() === savedUsername.trim().toLowerCase()
-      );
-      if (!mine.length) {
-        box.innerHTML = `<tr><td colspan="5">Abhi aapki koi history nahi hai.</td></tr>`;
+    function submitPaymentProof() {
+      if (!currentUser || pendingAmount < 1) {
+        showAlert("payFinalMsg", "Pehle amount daal kar QR dikhayein.", false);
         return;
       }
-      box.innerHTML = mine.slice().reverse().map(r => `
+      let utrVal = "No UTR (Only SS)";
+      if (paymentMode === "utr_ss") {
+        utrVal = document.getElementById("payUtr").value.trim();
+        if (!utrVal) {
+          showAlert("payFinalMsg", "UTR number daalna zaroori hai.", false);
+          return;
+        }
+      }
+      if (!pickedSsBase64) {
+        showAlert("payFinalMsg", "Payment screenshot upload karna zaroori hai.", false);
+        return;
+      }
+
+      const list = getRecordsList();
+      list.push({
+        id: "PAY" + Date.now().toString().slice(-6),
+        phone: currentUser.phone,
+        type: "topup",
+        platform: "Wallet Top-Up",
+        service: paymentMode === "utr_ss" ? "UTR + Screenshot" : "Only Screenshot",
+        link: "User Phone: " + currentUser.phone,
+        qty: 1,
+        amount: pendingAmount,
+        utr: utrVal,
+        screenshot: pickedSsBase64,
+        status: "Pending"
+      });
+      saveRecordsList(list);
+
+      const savedAmt = pendingAmount;
+      pendingAmount = 0;
+      document.getElementById("qrPanel").classList.add("hidden");
+      showAlert("payStep1Msg", `₹${savedAmt} payment proof Pending mein bhej diya gaya hai.`, true);
+      refreshUserDashboard();
+      if (adminUnlocked) renderAdminRecords();
+    }
+
+    function renderMyHistory(mine) {
+      const body = document.getElementById("myHistoryBody");
+      if (!mine.length) {
+        body.innerHTML = `<tr><td colspan="5">Abhi aapki koi history nahi hai.</td></tr>`;
+        return;
+      }
+      body.innerHTML = mine.slice().reverse().map(r => `
         <tr>
           <td>${r.id}</td>
           <td>${r.platform} — ${r.service}</td>
@@ -456,235 +718,120 @@
       `).join("");
     }
 
-    function showMsg(id, text, ok) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.textContent = text;
-      el.className = "msg " + (ok ? "ok" : "err");
-      el.style.display = "block";
-    }
-
-    function submitTopupRequest() {
-      if (pendingTopupAmt < 1) {
-        showMsg("topupFinalMsg", "Pehle top-up amount daal kar QR dikhayein.", false);
-        return;
-      }
-      const utr = document.getElementById("topupUtr").value.trim();
-      if (!utr) {
-        showMsg("topupFinalMsg", "UTR number daalna zaroori hai.", false);
-        return;
-      }
-      if (!topupSsData) {
-        showMsg("topupFinalMsg", "Payment screenshot upload karna zaroori hai.", false);
-        return;
-      }
-
-      const btn = document.getElementById("submitTopupBtn");
-      btn.disabled = true;
-      btn.textContent = "Submitting...";
-
-      const amtToSave = pendingTopupAmt;
-      const newRec = {
-        id: "TU" + Date.now().toString().slice(-6),
-        username: savedUsername,
-        platform: "Wallet Top-Up",
-        service: "Top-Up (6h Approval)",
-        link: "User: " + savedUsername,
-        qty: 1,
-        amount: amtToSave,
-        utr: utr,
-        screenshot: topupSsData,
-        status: "Pending",
-        type: "topup"
-      };
-
-      const list = getAllRecords();
-      list.push(newRec);
-      saveAllRecords(list);
-
-      pendingTopupAmt = 0;
-      document.getElementById("topupAmountForm").reset();
-      document.getElementById("topupQrStage").classList.add("hidden");
-      showMsg(
-        "topupStep1Msg",
-        `Top-Up ₹${amtToSave} Pending mein save ho gaya! Admin approve karte hi wallet balance mein jud jayega.`,
-        true
-      );
-      renderCustomerHistory();
-      if (verifiedPin === ADMIN_PIN) loadOrders();
-
-      btn.disabled = false;
-      btn.textContent = "Submit Top-Up (Pending — Within 6 Hours)";
-    }
-
-    function syncServices() {
-      const platform = document.getElementById("platform").value;
-      const serviceSel = document.getElementById("service");
-      const services = Object.keys(PRICING[platform]);
-      serviceSel.innerHTML = services.map(s => `<option value="${s}">${s}</option>`).join("");
-      const firstRule = PRICING[platform][services[0]];
-      document.getElementById("quantity").value = firstRule.min > 1 ? firstRule.min : 1000;
-      onServiceOrQtyChange();
-    }
-
-    function onServiceOrQtyChange() {
-      const platform = document.getElementById("platform").value;
-      const service = document.getElementById("service").value;
-      const rule = PRICING[platform][service];
-      const qty = parseInt(document.getElementById("quantity").value, 10) || 0;
-      document.getElementById("minHint").textContent = rule.label;
-
-      let amount = 0;
-      if (qty >= rule.min && qty > 0) {
-        amount = Math.ceil((qty / rule.per) * rule.rate);
-      }
-      document.getElementById("amountDisplay").textContent = "₹" + amount;
-      document.getElementById("amount").value = String(amount);
-      return { rule, qty, amount };
-    }
-
-    document.getElementById("orderForm").addEventListener("submit", function (e) {
-      e.preventDefault();
-      const { rule, qty, amount } = onServiceOrQtyChange();
-      const platform = document.getElementById("platform").value;
-      const service = document.getElementById("service").value;
-      const link = document.getElementById("link").value.trim();
-
-      if (qty < rule.min) {
-        showMsg("orderMsg", `Minimum quantity ${rule.min} honi chahiye.`, false);
-        return;
-      }
-      if (amount <= 0) {
-        showMsg("orderMsg", "Sahi quantity daalein.", false);
-        return;
-      }
-      if (walletBalance < amount) {
-        showMsg(
-          "orderMsg",
-          `Wallet balance kam hai (Available: ₹${walletBalance}, Required: ₹${amount}). Pehle Top-Up karein.`,
-          false
-        );
-        return;
-      }
-
-      saveWalletBalance(walletBalance - amount);
-
-      const newOrder = {
-        id: "ORD" + Date.now().toString().slice(-6),
-        username: savedUsername,
-        platform: platform,
-        service: service,
-        link: link,
-        qty: qty,
-        amount: amount,
-        utr: "-",
-        screenshot: "",
-        status: "Processing",
-        type: "order"
-      };
-
-      const list = getAllRecords();
-      list.push(newOrder);
-      saveAllRecords(list);
-
-      showMsg("orderMsg", `Order ${newOrder.id} ₹${amount} ke saath lag gaya!`, true);
-      document.getElementById("link").value = "";
-      renderCustomerHistory();
-      if (verifiedPin === ADMIN_PIN) loadOrders();
-    });
-
-    function unlockAdmin() {
-      const pin = document.getElementById("adminPin").value.trim();
+    function unlockAdminPanel() {
+      const pin = document.getElementById("adminPinInput").value.trim();
       if (pin !== ADMIN_PIN) {
-        showMsg("pinMsg", "Galat Admin PIN.", false);
+        showAlert("adminPinMsg", "Galat Admin PIN.", false);
         return;
       }
-      verifiedPin = pin;
-      document.getElementById("pinMsg").style.display = "none";
-      document.getElementById("pinBox").classList.add("hidden");
-      document.getElementById("adminDashboard").classList.remove("hidden");
-      loadOrders();
+      adminUnlocked = true;
+      document.getElementById("adminPinBox").classList.add("hidden");
+      document.getElementById("adminBodyArea").classList.remove("hidden");
+      renderAdminRecords();
     }
 
-    function lockAdmin() {
-      verifiedPin = "";
-      document.getElementById("adminPin").value = "";
-      document.getElementById("ordersBody").innerHTML = "";
-      document.getElementById("adminDashboard").classList.add("hidden");
-      document.getElementById("pinBox").classList.remove("hidden");
+    function lockAdminPanel() {
+      adminUnlocked = false;
+      document.getElementById("adminPinInput").value = "";
+      document.getElementById("adminBodyArea").classList.add("hidden");
+      document.getElementById("adminPinBox").classList.remove("hidden");
     }
 
-    function loadOrders() {
-      if (verifiedPin !== ADMIN_PIN) return;
-      const tbody = document.getElementById("ordersBody");
-      const list = getAllRecords();
-      showMsg("adminMsg", "Records updated.", true);
+    function renderAdminRecords() {
+      if (!adminUnlocked) return;
+      const body = document.getElementById("adminRecordsBody");
+      const list = getRecordsList();
+      showAlert("adminStatusMsg", "All users history loaded.", true);
 
       if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="10">Koi record nahi mila.</td></tr>`;
+        body.innerHTML = `<tr><td colspan="10">Koi record nahi mila.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = list.slice().reverse().map(r => {
-        const ssHtml = r.screenshot
-          ? `<img class="ss-img" src="${r.screenshot}" alt="SS" />`
+      body.innerHTML = list.slice().reverse().map(r => {
+        const ssView = r.screenshot
+          ? `<a href="${r.screenshot}" target="_blank" rel="noopener"><img src="${r.screenshot}" class="ss-thumb" alt="SS" /></a>`
           : "-";
-        const actionHtml = (r.type === "topup" && r.status === "Pending")
-          ? `<button type="button" class="btn btn-blue btn-sm" onclick="approveTopup('${r.id}')">Approve</button>`
-          : (r.status !== "Completed"
-              ? `<button type="button" class="btn btn-light btn-sm" onclick="markCompleted('${r.id}')">Complete</button>`
-              : "Done");
+
+        let actionBtn = "Done";
+        if (r.type === "topup" && r.status === "Pending") {
+          actionBtn = `<button type="button" class="btn btn-sm" onclick="adminApproveTopup('${r.id}')">Approve</button>`;
+        } else if (r.status !== "Completed") {
+          actionBtn = `<button type="button" class="btn btn-outline btn-sm" onclick="adminCompleteItem('${r.id}')">Done</button>`;
+        }
 
         return `
           <tr>
             <td>${r.id}</td>
-            <td><strong>${r.username}</strong></td>
+            <td><strong>${r.phone}</strong></td>
             <td>${r.platform}<br><small>${r.service}</small></td>
             <td style="word-break:break-all;">${r.link}</td>
             <td>${r.qty}</td>
             <td>₹${r.amount}</td>
             <td>${r.utr}</td>
-            <td>${ssHtml}</td>
+            <td>${ssView}</td>
             <td><strong>${r.status}</strong></td>
-            <td>${actionHtml}</td>
+            <td>${actionBtn}</td>
           </tr>
         `;
       }).join("");
     }
 
-    function approveTopup(id) {
-      if (verifiedPin !== ADMIN_PIN) return;
-      const list = getAllRecords();
+    function adminApproveTopup(id) {
+      if (!adminUnlocked) return;
+      const list = getRecordsList();
       const item = list.find(x => x.id === id);
       if (!item || item.status === "Approved") return;
-
       item.status = "Approved";
-      saveAllRecords(list);
+      saveRecordsList(list);
 
       const addAmt = parseInt(item.amount, 10) || 0;
-      if ((item.username || "").toLowerCase() === (savedUsername || "").toLowerCase()) {
-        saveWalletBalance(walletBalance + addAmt);
-      } else {
-        const key = walletKeyFor(item.username);
-        const prev = parseInt(localStorage.getItem(key) || "0", 10) || 0;
-        localStorage.setItem(key, String(prev + addAmt));
-      }
+      const prevBal = getBalanceFor(item.phone);
+      setBalanceFor(item.phone, prevBal + addAmt);
 
-      loadOrders();
-      renderCustomerHistory();
+      renderAdminRecords();
+      refreshUserDashboard();
     }
 
-    function markCompleted(id) {
-      if (verifiedPin !== ADMIN_PIN) return;
-      const list = getAllRecords();
+    function adminCompleteItem(id) {
+      if (!adminUnlocked) return;
+      const list = getRecordsList();
       const item = list.find(x => x.id === id);
       if (!item) return;
       item.status = "Completed";
-      saveAllRecords(list);
-      loadOrders();
-      renderCustomerHistory();
+      saveRecordsList(list);
+      renderAdminRecords();
+      refreshUserDashboard();
+    }
+
+    function unlockPanel938() {
+      const pin = document.getElementById("pin938Input").value.trim();
+      if (pin !== PANEL_938_PIN) {
+        showAlert("pin938Msg", "Galat PIN.", false);
+        return;
+      }
+      panel938Unlocked = true;
+      document.getElementById("pin938Box").classList.add("hidden");
+      document.getElementById("panel938Content").classList.remove("hidden");
+    }
+
+    function applyQuickBalance938() {
+      if (!panel938Unlocked) return;
+      const phone = document.getElementById("quickAddPhone").value.trim();
+      const amt = parseInt(document.getElementById("quickAddAmt").value, 10) || 0;
+      if (!phone || amt < 1) {
+        showAlert("panel938Msg", "Sahi phone number aur amount daalein.", false);
+        return;
+      }
+      const users = getUsersMap();
+      if (!users[phone]) {
+        users[phone] = { pass: "0000", createdAt: Date.now() };
+        saveUsersMap(users);
+      }
+      const nextBal = setBalanceFor(phone, getBalanceFor(phone) + amt);
+      showAlert("panel938Msg", `${phone} ka naya balance ₹${nextBal} ho gaya.`, true);
+      refreshUserDashboard();
     }
   </script>
 </body>
-      </html>
-      
+</html>
