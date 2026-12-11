@@ -145,6 +145,17 @@
       width: 68px; height: 68px; object-fit: cover; border-radius: 8px;
       border: 1px solid var(--border); cursor: pointer; display: block;
     }
+
+    .ss-modal {
+      position: fixed; inset: 0; z-index: 90;
+      background: rgba(0, 0, 0, 0.78);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    .ss-modal-img {
+      max-width: 95vw; max-height: 80vh; border-radius: 12px;
+      background: #ffffff; border: 2px solid #ffffff; object-fit: contain;
+    }
   </style>
 </head>
 <body>
@@ -161,8 +172,8 @@
       <div class="menu-area">
         <button type="button" class="dots-btn" onclick="toggleDotsMenu(event)" title="Menu">⋮</button>
         <div id="dotsMenu" class="dots-menu hidden">
-          <button type="button" class="dots-item" onclick="openPanelFromMenu('panel938933')">Panel (938933)</button>
-          <button type="button" class="dots-item" onclick="openPanelFromMenu('admin572732')">Admin Panel (572732)</button>
+          <button type="button" class="dots-item" onclick="openPanelFromMenu('panel938933')">Extra Panel</button>
+          <button type="button" class="dots-item" onclick="openPanelFromMenu('admin572732')">Admin Panel</button>
           <button type="button" class="dots-item" id="menuLogoutBtn" onclick="logoutCustomer()">Logout</button>
         </div>
       </div>
@@ -250,8 +261,8 @@
           <button type="submit" class="btn">New Order</button>
         </form>
         <div id="orderMsg" class="msg"></div>
-      </div>
-            <div id="addPaySection" class="card hidden">
+  </div>
+        <div id="addPaySection" class="card hidden">
         <h2>Add Payment</h2>
         <p class="sub">QR scan karke payment karein. Ek option mein UTR + Screenshot hai aur dusre mein <strong>Only Screenshot</strong>.</p>
 
@@ -308,12 +319,12 @@
     </div>
 
     <div id="adminSection" class="card hidden">
-      <h2>Admin Panel (572732)</h2>
+      <h2>Admin Panel</h2>
       <p class="sub">Sabhi users ki history, payment screenshots, top-up approval aur order completion.</p>
 
       <div id="adminPinBox">
-        <label>Enter Admin PIN</label>
-        <input type="password" id="adminPinInput" placeholder="Enter PIN" maxlength="10" />
+        <label>Enter Password</label>
+        <input type="password" id="adminPinInput" placeholder="Enter password" maxlength="10" />
         <button type="button" class="btn" onclick="unlockAdminPanel()">Unlock Admin Panel</button>
         <button type="button" class="btn btn-outline" onclick="backToMainView()">Back</button>
         <div id="adminPinMsg" class="msg"></div>
@@ -346,20 +357,21 @@
         </div>
       </div>
     </div>
-        <div id="panel938933Section" class="card hidden">
-      <h2>Special Panel (938933)</h2>
+
+    <div id="panel938933Section" class="card hidden">
+      <h2>Extra Panel</h2>
       <p class="sub">3-dots menu se khulne wala extra panel.</p>
 
       <div id="pin938Box">
-        <label>Enter Panel PIN</label>
-        <input type="password" id="pin938Input" placeholder="Enter PIN" maxlength="10" />
-        <button type="button" class="btn" onclick="unlockPanel938()">Open Panel 938933</button>
+        <label>Enter Password</label>
+        <input type="password" id="pin938Input" placeholder="Enter password" maxlength="10" />
+        <button type="button" class="btn" onclick="unlockPanel938()">Open Panel</button>
         <button type="button" class="btn btn-outline" onclick="backToMainView()">Back</button>
         <div id="pin938Msg" class="msg"></div>
       </div>
 
       <div id="panel938Content" class="hidden">
-        <p class="sub">Panel 938933 unlocked. Yahan se direct balance add ya quick summary dekh sakte hain.</p>
+        <p class="sub">Yahan se kisi bhi user ke account mein direct balance add kar sakte hain.</p>
         <label>Target User Phone</label>
         <input type="tel" id="quickAddPhone" placeholder="e.g. 9876543210" />
         <label>Add Balance (₹)</label>
@@ -371,7 +383,11 @@
     </div>
   </div>
 
-  <script>
+  <div id="ssModal" class="ss-modal hidden" onclick="closeSsModal()">
+    <img id="ssModalImg" class="ss-modal-img" alt="Full Screenshot" onclick="event.stopPropagation()" />
+    <button type="button" class="btn btn-sm" style="margin-top:12px;" onclick="closeSsModal()">Close Preview</button>
+  </div>
+    <script>
     const ADMIN_PIN = "572732";
     const PANEL_938_PIN = "938933";
 
@@ -396,6 +412,7 @@
     let pickedSsBase64 = "";
     let adminUnlocked = false;
     let panel938Unlocked = false;
+    let ssStore = {};
 
     function getUsersMap() {
       try { return JSON.parse(localStorage.getItem("pg_users_v1") || "{}"); }
@@ -718,10 +735,21 @@
       `).join("");
     }
 
+    function openSsModal(id) {
+      const src = ssStore[id];
+      if (!src) return;
+      document.getElementById("ssModalImg").src = src;
+      document.getElementById("ssModal").classList.remove("hidden");
+    }
+    function closeSsModal() {
+      document.getElementById("ssModal").classList.add("hidden");
+      document.getElementById("ssModalImg").src = "";
+    }
+
     function unlockAdminPanel() {
       const pin = document.getElementById("adminPinInput").value.trim();
       if (pin !== ADMIN_PIN) {
-        showAlert("adminPinMsg", "Galat Admin PIN.", false);
+        showAlert("adminPinMsg", "Galat password.", false);
         return;
       }
       adminUnlocked = true;
@@ -741,6 +769,7 @@
       if (!adminUnlocked) return;
       const body = document.getElementById("adminRecordsBody");
       const list = getRecordsList();
+      ssStore = {};
       showAlert("adminStatusMsg", "All users history loaded.", true);
 
       if (!list.length) {
@@ -749,9 +778,11 @@
       }
 
       body.innerHTML = list.slice().reverse().map(r => {
-        const ssView = r.screenshot
-          ? `<a href="${r.screenshot}" target="_blank" rel="noopener"><img src="${r.screenshot}" class="ss-thumb" alt="SS" /></a>`
-          : "-";
+        let ssView = "-";
+        if (r.screenshot) {
+          ssStore[r.id] = r.screenshot;
+          ssView = `<img src="${r.screenshot}" class="ss-thumb" alt="SS" onclick="openSsModal('${r.id}')" />`;
+        }
 
         let actionBtn = "Done";
         if (r.type === "topup" && r.status === "Pending") {
@@ -807,7 +838,7 @@
     function unlockPanel938() {
       const pin = document.getElementById("pin938Input").value.trim();
       if (pin !== PANEL_938_PIN) {
-        showAlert("pin938Msg", "Galat PIN.", false);
+        showAlert("pin938Msg", "Galat password.", false);
         return;
       }
       panel938Unlocked = true;
@@ -835,3 +866,4 @@
   </script>
 </body>
 </html>
+  
