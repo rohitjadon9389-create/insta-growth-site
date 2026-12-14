@@ -238,8 +238,7 @@
         <button type="button" class="nav-btn" id="btnTabAddPay" onclick="switchSection('addpay')">Add Payment</button>
         <button type="button" class="nav-btn" id="btnTabHistory" onclick="switchSection('history')">My History</button>
       </div>
-
-      <div id="orderSection" class="card">
+            <div id="orderSection" class="card">
         <h2>New Order</h2>
         <p class="sub">Apne wallet balance se order lagayein.</p>
         <form id="orderForm">
@@ -281,7 +280,7 @@
         <div id="payStep1Msg" class="msg"></div>
 
         <div id="qrPanel" class="qr-box hidden">
-          <h3>Scan QR & Pay</h3>
+          <h3>Scan QR &amp; Pay</h3>
           <img src="./qr.jpg" alt="QR Code" class="qr-img" onerror="onQrError(this)" />
           <div id="qrErrText" class="hint hidden" style="color:#991b1b;">qr.jpg file repo mein upload karein.</div>
           <div class="sub">Amount: <strong id="qrAmtLabel">₹0</strong> | Mode: <strong>Only Screenshot</strong></div>
@@ -313,8 +312,9 @@
           </table>
         </div>
       </div>
-          </div>
-              <div id="adminSection" class="card hidden">
+    </div>
+
+    <div id="adminSection" class="card hidden">
       <h2>Admin Panel</h2>
       <p class="sub">Sabhi users ki history, payment screenshots, top-up approval aur order completion.</p>
 
@@ -338,7 +338,7 @@
               <tr>
                 <th>ID</th>
                 <th>User Phone</th>
-                <th>Type & Service</th>
+                <th>Type &amp; Service</th>
                 <th>Link / Info</th>
                 <th>Qty</th>
                 <th>Amount</th>
@@ -383,8 +383,7 @@
     <img id="ssModalImg" class="ss-modal-img" alt="Full Screenshot" onclick="event.stopPropagation()" />
     <button type="button" class="btn btn-sm" style="margin-top:12px;" onclick="closeSsModal()">Close Preview</button>
   </div>
-
-  <script>
+    <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby_b8-9vHqBDKwfwDuAjtB64o2l1F8CbgcyX8au86I26IZvF34AwRDqaFRDxVf2PgJ6/exec";
     const ADMIN_PIN = "572732";
     const PANEL_938_PIN = "938933";
@@ -404,364 +403,159 @@
       }
     };
 
-    let currentUser = null;
-    let pendingAmount = 0;
-    let pickedSsBase64 = "";
-    let adminUnlocked = false;
-    let panel938Unlocked = false;
-    let ssStore = {};
-
-    function normPhone(p) {
-      const d = String(p || "").replace(/\D/g, "");
-      return d.length > 10 ? d.slice(-10) : d;
-    }
-
-    function showAlert(id, text, ok) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.textContent = text;
-      el.className = "msg " + (ok ? "ok" : "err");
-      el.style.display = "block";
-    }
-
-    function getUsersMap() {
-      try {
-        const raw = JSON.parse(localStorage.getItem("pg_users_v1") || "{}");
-        const cleanMap = {};
-        Object.keys(raw).forEach(function (k) {
-          const p = normPhone(k);
-          if (p) cleanMap[p] = raw[k];
-        });
-        return cleanMap;
-      } catch (_) { return {}; }
-    }
-
-    function saveUsersMap(map) {
-      try { localStorage.setItem("pg_users_v1", JSON.stringify(map)); }
-      catch (_) {}
-    }
-
-    function getRecordsList() {
-      try { return JSON.parse(localStorage.getItem("pg_records_v1") || "[]"); }
-      catch (_) { return []; }
-    }
-
-    function saveRecordsList(list) {
-      try { localStorage.setItem("pg_records_v1", JSON.stringify(list)); }
-      catch (_) {}
-    }
-
-    function getBalanceFor(phone) {
-      const p = normPhone(phone);
-      try { return parseInt(localStorage.getItem("pg_bal_" + p) || "0", 10) || 0; }
-      catch (_) { return 0; }
-    }
-
-    function setBalanceFor(phone, amt) {
-      const p = normPhone(phone);
-      const clean = Math.max(0, parseInt(amt, 10) || 0);
-      try { localStorage.setItem("pg_bal_" + p, String(clean)); }
-      catch (_) {}
-      return clean;
-    }
+    let currentUser = null, pendingAmount = 0, pickedSsBase64 = "", adminUnlocked = false, panel938Unlocked = false, ssStore = {};
+    const normPhone = (p) => { const d = String(p || "").replace(/\D/g, ""); return d.length > 10 ? d.slice(-10) : d; };
+    function showAlert(id, text, ok) { const el = document.getElementById(id); if (!el) return; el.textContent = text; el.className = "msg " + (ok ? "ok" : "err"); el.style.display = "block"; }
+    function getUsersMap() { try { const r = JSON.parse(localStorage.getItem("pg_users_v1") || "{}"); const m = {}; Object.keys(r).forEach((k) => { const p = normPhone(k); if (p) m[p] = r[k]; }); return m; } catch (_) { return {}; } }
+    function saveUsersMap(m) { try { localStorage.setItem("pg_users_v1", JSON.stringify(m)); } catch (_) {} }
+    function getRecordsList() { try { return JSON.parse(localStorage.getItem("pg_records_v1") || "[]"); } catch (_) { return []; } }
+    function saveRecordsList(l) { try { localStorage.setItem("pg_records_v1", JSON.stringify(l)); } catch (_) {} }
+    function getBalanceFor(p) { try { return parseInt(localStorage.getItem("pg_bal_" + normPhone(p)) || "0", 10) || 0; } catch (_) { return 0; } }
+    function setBalanceFor(p, a) { const c = Math.max(0, parseInt(a, 10) || 0); try { localStorage.setItem("pg_bal_" + normPhone(p), String(c)); } catch (_) {} return c; }
 
     function sendToSheet(payload) {
-      const cleanPayload = Object.assign({}, payload);
-      if (cleanPayload.phone) cleanPayload.phone = normPhone(cleanPayload.phone);
-      return fetch(SCRIPT_URL, {
-        method: "POST",
-        mode: "no-cors",
-        body: JSON.stringify(cleanPayload)
-      }).catch(function () {});
+      const cp = Object.assign({}, payload);
+      if (cp.phone) cp.phone = normPhone(cp.phone);
+      return fetch(SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(cp) }).catch(() => {});
     }
 
     function normalizeSheetRow(row, localMap) {
-      const id = String(row.id || "");
-      const phone = normPhone(row.phone);
-      const rawType = String(row.type || "").toLowerCase();
-      const type = rawType.includes("top") || rawType.includes("pay") ? "topup" : "order";
-      const prev = localMap[id] || {};
+      const id = String(row.id || ""), rawType = String(row.type || "").toLowerCase(), prev = localMap[id] || {};
       return {
-        id: id,
-        phone: phone,
-        type: type,
-        platform: String(row.platform || prev.platform || ""),
-        service: String(row.service || prev.service || ""),
-        link: String(row.link || prev.link || ""),
-        qty: Number(row.qty || prev.qty || 0),
-        amount: Number(row.amount || prev.amount || 0),
-        utr: String(row.utr || prev.utr || "-"),
-        screenshot: prev.screenshot || (row.screenshot && String(row.screenshot).startsWith("data:image") ? row.screenshot : ""),
-        status: String(row.status || prev.status || "Pending")
+        id, phone: normPhone(row.phone),
+        type: rawType.includes("top") || rawType.includes("deposit") ? "topup" : "order",
+        platform: String(row.platform || prev.platform || ""), service: String(row.service || prev.service || ""),
+        link: String(row.link || prev.link || ""), qty: Number(row.qty || prev.qty || 0),
+        amount: Number(row.amount || prev.amount || 0), utr: String(row.utr || prev.utr || "-"),
+        screenshot: prev.screenshot || String(row.screenshot || ""), status: String(row.status || prev.status || "Pending")
       };
     }
-          async function fetchAllSheetRecords() {
-      const localList = getRecordsList();
-      const localMap = {};
-      localList.forEach(function (item) {
-        if (item && item.id) localMap[String(item.id)] = item;
-      });
 
+    async function fetchAllSheetRecords() {
+      const localList = getRecordsList(), localMap = {};
+      localList.forEach((item) => { if (item && item.id) localMap[String(item.id)] = item; });
       if (!SCRIPT_URL || SCRIPT_URL.includes("...")) return localList;
-
       try {
-        const res = await fetch(SCRIPT_URL + (SCRIPT_URL.includes("?") ? "&" : "?") + "t=" + Date.now());
+        const res = await fetch(SCRIPT_URL, { cache: "no-store" });
         const data = await res.json();
-
-        if (Array.isArray(data.users)) {
-          const uMap = getUsersMap();
-          data.users.forEach(function (u) {
-            const ph = normPhone(u.phone);
-            if (!ph) return;
-            uMap[ph] = Object.assign(
-              { id: ph, phone: ph, pass: (uMap[ph] && uMap[ph].pass) || "0000" },
-              uMap[ph],
-              { phone: ph }
-            );
-            if (typeof u.balance !== "undefined") {
-              setBalanceFor(ph, u.balance);
-            }
-          });
-          saveUsersMap(uMap);
-        }
-
-        if (!Array.isArray(data.records)) return localList;
-
-        const sheetRows = data.records
-          .filter(function (r) { return r && r.id; })
-          .map(function (r) { return normalizeSheetRow(r, localMap); });
-
-        const sheetIds = new Set(sheetRows.map(function (r) { return String(r.id); }));
-        const pendingLocal = localList.filter(function (r) {
-          return r && r.id && !sheetIds.has(String(r.id));
-        });
-
-        const merged = sheetRows.concat(pendingLocal);
+        const rawRows = Array.isArray(data.records) ? data.records : (Array.isArray(data.orders) ? data.orders : null);
+        if (!rawRows) return localList;
+        const sheetRows = rawRows.filter((r) => r && r.id).map((r) => normalizeSheetRow(r, localMap));
+        const sheetIds = new Set(sheetRows.map((r) => String(r.id)));
+        const merged = sheetRows.concat(localList.filter((r) => r && r.id && !sheetIds.has(String(r.id))));
         saveRecordsList(merged);
         return merged;
-      } catch (_) {
-        return localList;
-      }
+      } catch (_) { return localList; }
     }
 
-    function toggleDotsMenu(ev) {
-      if (ev) ev.stopPropagation();
-      document.getElementById("dotsMenu").classList.toggle("hidden");
-    }
-
-    document.addEventListener("click", function () {
-      const m = document.getElementById("dotsMenu");
-      if (m && !m.classList.contains("hidden")) m.classList.add("hidden");
-    });
+    function toggleDotsMenu(ev) { if (ev) ev.stopPropagation(); document.getElementById("dotsMenu").classList.toggle("hidden"); }
+    document.addEventListener("click", () => { const m = document.getElementById("dotsMenu"); if (m && !m.classList.contains("hidden")) m.classList.add("hidden"); });
 
     function hideAllMainCards() {
-      document.getElementById("loginCard").classList.add("hidden");
-      document.getElementById("appArea").classList.add("hidden");
-      document.getElementById("adminSection").classList.add("hidden");
-      document.getElementById("panel938933Section").classList.add("hidden");
+      ["loginCard", "appArea", "adminSection", "panel938933Section"].forEach((id) => document.getElementById(id).classList.add("hidden"));
     }
 
     async function openPanelFromMenu(panelKey) {
       document.getElementById("dotsMenu").classList.add("hidden");
       hideAllMainCards();
       await fetchAllSheetRecords();
-      if (panelKey === "admin572732") {
-        document.getElementById("adminSection").classList.remove("hidden");
-        if (adminUnlocked) renderAdminRecords();
-      } else if (panelKey === "panel938933") {
-        document.getElementById("panel938933Section").classList.remove("hidden");
-      }
+      if (panelKey === "admin572732") { document.getElementById("adminSection").classList.remove("hidden"); if (adminUnlocked) renderAdminRecords(); }
+      else if (panelKey === "panel938933") { document.getElementById("panel938933Section").classList.remove("hidden"); }
     }
 
     function backToMainView() {
       hideAllMainCards();
-      if (currentUser) {
-        document.getElementById("appArea").classList.remove("hidden");
-        refreshUserDashboard();
-      } else {
-        document.getElementById("loginCard").classList.remove("hidden");
-      }
+      if (currentUser) { document.getElementById("appArea").classList.remove("hidden"); refreshUserDashboard(); }
+      else { document.getElementById("loginCard").classList.remove("hidden"); }
     }
 
     document.getElementById("authForm").addEventListener("submit", async function (e) {
       e.preventDefault();
-      const phone = normPhone(document.getElementById("loginPhone").value);
-      const pass = document.getElementById("loginPass").value;
-
-      if (phone.length < 10 || pass.length !== 4) {
-        showAlert("authMsg", "10-digit number aur exact 4-character password daalna zaroori hai.", false);
-        return;
-      }
-
+      const phone = normPhone(document.getElementById("loginPhone").value), pass = document.getElementById("loginPass").value;
+      if (phone.length < 10 || pass.length !== 4) { showAlert("authMsg", "10-digit number aur exact 4-character password daalna zaroori hai.", false); return; }
       const users = getUsersMap();
       if (users[phone]) {
-        if (users[phone].pass && users[phone].pass !== "0000" && users[phone].pass !== pass) {
-          showAlert("authMsg", "Galat password! Is number ki ID ke liye sahi 4-character password daalein.", false);
-          return;
-        }
-        users[phone].pass = pass;
-        saveUsersMap(users);
-        await sendToSheet({ action: "loginUser", phone: phone, password: pass });
+        if (users[phone].pass !== pass) { showAlert("authMsg", "Galat password! Is number ki ID ke liye sahi 4-character password daalein.", false); return; }
       } else {
-        users[phone] = { id: phone, phone: phone, pass: pass, createdAt: Date.now() };
+        users[phone] = { id: phone, phone, pass, createdAt: Date.now() };
         saveUsersMap(users);
-        await sendToSheet({ action: "registerUser", phone: phone, password: pass, balance: 0 });
+        await sendToSheet({ action: "register", phone, name: "User " + phone, password: pass, balance: getBalanceFor(phone) });
       }
-
-      currentUser = { id: phone, phone: phone, pass: pass };
-      document.getElementById("loginPhone").value = phone;
-      document.getElementById("loginPass").value = "";
-      hideAllMainCards();
-      document.getElementById("appArea").classList.remove("hidden");
-      syncServices();
-      refreshUserDashboard();
-      switchSection("order");
-      await fetchAllSheetRecords();
-      refreshUserDashboard();
+      currentUser = { id: phone, phone, pass };
+      document.getElementById("loginPhone").value = phone; document.getElementById("loginPass").value = "";
+      hideAllMainCards(); document.getElementById("appArea").classList.remove("hidden");
+      syncServices(); refreshUserDashboard(); switchSection("order");
+      await fetchAllSheetRecords(); refreshUserDashboard();
     });
 
     function logoutCustomer() {
-      currentUser = null;
-      document.getElementById("loginPhone").value = "";
-      document.getElementById("loginPass").value = "";
-      hideAllMainCards();
-      document.getElementById("loginCard").classList.remove("hidden");
+      currentUser = null; document.getElementById("loginPhone").value = ""; document.getElementById("loginPass").value = "";
+      hideAllMainCards(); document.getElementById("loginCard").classList.remove("hidden");
     }
 
     function refreshUserDashboard() {
       if (!currentUser) return;
-      const phone = normPhone(currentUser.phone);
-      const bal = getBalanceFor(phone);
-      const mine = getRecordsList().filter(function (r) { return normPhone(r.phone) === phone; });
-      const ordersOnly = mine.filter(function (r) { return r.type === "order"; });
-      const spent = ordersOnly.reduce(function (sum, item) {
-        return sum + (parseInt(item.amount, 10) || 0);
-      }, 0);
-
+      const phone = normPhone(currentUser.phone), bal = getBalanceFor(phone);
+      const mine = getRecordsList().filter((r) => normPhone(r.phone) === phone);
+      const ordersOnly = mine.filter((r) => r.type === "order");
+      const spent = ordersOnly.reduce((s, item) => s + (parseInt(item.amount, 10) || 0), 0);
       document.getElementById("welcomeUserText").textContent = "User " + phone;
       document.getElementById("activePhoneText").textContent = phone;
       document.getElementById("userSpentText").textContent = "₹" + spent;
       document.getElementById("userOrdersCountText").textContent = String(ordersOnly.length);
       document.getElementById("userBalanceText").textContent = "₹" + bal;
-
       renderMyHistory(mine);
     }
 
     function switchSection(sec) {
-      document.getElementById("orderSection").classList.toggle("hidden", sec !== "order");
-      document.getElementById("addPaySection").classList.toggle("hidden", sec !== "addpay");
-      document.getElementById("historySection").classList.toggle("hidden", sec !== "history");
-
-      document.getElementById("btnTabOrder").classList.toggle("active", sec === "order");
-      document.getElementById("btnTabAddPay").classList.toggle("active", sec === "addpay");
-      document.getElementById("btnTabHistory").classList.toggle("active", sec === "history");
+      ["order", "addpay", "history"].forEach((k) => {
+        document.getElementById(k === "order" ? "orderSection" : k === "addpay" ? "addPaySection" : "historySection").classList.toggle("hidden", sec !== k);
+        document.getElementById(k === "order" ? "btnTabOrder" : k === "addpay" ? "btnTabAddPay" : "btnTabHistory").classList.toggle("active", sec === k);
+      });
     }
 
     function syncServices() {
-      const platform = document.getElementById("platform").value;
-      const sel = document.getElementById("service");
-      const keys = Object.keys(PRICING[platform]);
-      sel.innerHTML = keys.map(function (k) { return '<option value="' + k + '">' + k + '</option>'; }).join("");
+      const platform = document.getElementById("platform").value, sel = document.getElementById("service"), keys = Object.keys(PRICING[platform]);
+      sel.innerHTML = keys.map((k) => '<option value="' + k + '">' + k + "</option>").join("");
       const first = PRICING[platform][keys[0]];
       document.getElementById("qtyInput").value = first.min > 1 ? first.min : 1000;
       calcCharge();
     }
 
     function calcCharge() {
-      const platform = document.getElementById("platform").value;
-      const service = document.getElementById("service").value;
-      const rule = PRICING[platform][service];
+      const rule = PRICING[document.getElementById("platform").value][document.getElementById("service").value];
       const qty = parseInt(document.getElementById("qtyInput").value, 10) || 0;
       document.getElementById("serviceHint").textContent = rule.label;
-
-      let amt = 0;
-      if (qty >= rule.min && qty > 0) {
-        amt = Math.ceil((qty / rule.per) * rule.rate);
-      }
+      const amt = (qty >= rule.min && qty > 0) ? Math.ceil((qty / rule.per) * rule.rate) : 0;
       document.getElementById("chargeText").textContent = "₹" + amt;
-      return { rule: rule, qty: qty, amt: amt };
+      return { rule, qty, amt };
     }
 
     document.getElementById("orderForm").addEventListener("submit", async function (e) {
       e.preventDefault();
       if (!currentUser) return;
-      const phone = normPhone(currentUser.phone);
-      const calc = calcCharge();
-      const rule = calc.rule;
-      const qty = calc.qty;
-      const amt = calc.amt;
-      const platform = document.getElementById("platform").value;
-      const service = document.getElementById("service").value;
-      const link = document.getElementById("targetLink").value.trim();
-
-      if (qty < rule.min || amt <= 0) {
-        showAlert("orderMsg", "Minimum quantity " + rule.min + " honi chahiye.", false);
-        return;
-      }
+      const phone = normPhone(currentUser.phone), { rule, qty, amt } = calcCharge();
+      const platform = document.getElementById("platform").value, service = document.getElementById("service").value, link = document.getElementById("targetLink").value.trim();
+      if (qty < rule.min || amt <= 0) { showAlert("orderMsg", "Minimum quantity " + rule.min + " honi chahiye.", false); return; }
       const bal = getBalanceFor(phone);
-      if (bal < amt) {
-        showAlert("orderMsg", "Balance kam hai (Available: ₹" + bal + ", Needed: ₹" + amt + "). Add Payment se balance add karein.", false);
-        return;
-      }
-
+      if (bal < amt) { showAlert("orderMsg", "Balance kam hai (Available: ₹" + bal + ", Needed: ₹" + amt + "). Add Payment se balance add karein.", false); return; }
       setBalanceFor(phone, bal - amt);
-
-      const list = getRecordsList();
-      const newOrd = {
-        id: "ORD" + Date.now().toString().slice(-6),
-        phone: phone,
-        type: "order",
-        platform: platform,
-        service: service,
-        link: link,
-        qty: qty,
-        amount: amt,
-        utr: "-",
-        screenshot: "",
-        status: "Processing"
-      };
-      list.push(newOrd);
-      saveRecordsList(list);
-
-      await sendToSheet({
-        action: "addRecord",
-        id: newOrd.id,
-        phone: newOrd.phone,
-        type: "Order",
-        platform: newOrd.platform,
-        service: newOrd.service,
-        link: newOrd.link,
-        qty: newOrd.qty,
-        amount: newOrd.amount,
-        utr: newOrd.utr,
-        status: newOrd.status,
-        deductBalance: true
-      });
-
+      const list = getRecordsList(), newOrd = { id: "ORD" + Date.now().toString().slice(-6), phone, type: "order", platform, service, link, qty, amount: amt, utr: "-", screenshot: "", status: "Processing" };
+      list.push(newOrd); saveRecordsList(list);
+      await sendToSheet({ id: newOrd.id, phone, type: "Order", platform, service, link, qty, amount: amt, utr: "-", screenshot: "No", status: newOrd.status });
       document.getElementById("targetLink").value = "";
       showAlert("orderMsg", "Order " + newOrd.id + " (₹" + amt + ") lag gaya!", true);
-      refreshUserDashboard();
-      if (adminUnlocked) renderAdminRecords();
+      refreshUserDashboard(); if (adminUnlocked) renderAdminRecords();
     });
-
-    function onQrError(img) {
-      img.style.display = "none";
-      document.getElementById("qrErrText").classList.remove("hidden");
-    }
+          function onQrError(img) { img.style.display = "none"; document.getElementById("qrErrText").classList.remove("hidden"); }
 
     document.getElementById("payStepForm").addEventListener("submit", function (e) {
       e.preventDefault();
       const amt = parseInt(document.getElementById("payAmount").value, 10) || 0;
-      if (amt < 1) {
-        showAlert("payStep1Msg", "Kam se kam ₹1 amount daalein.", false);
-        return;
-      }
-      pendingAmount = amt;
-      pickedSsBase64 = "";
-      document.getElementById("paySsInput").value = "";
-      document.getElementById("paySsPreview").style.display = "none";
-      document.getElementById("qrAmtLabel").textContent = "₹" + amt;
-      document.getElementById("qrPanel").classList.remove("hidden");
+      if (amt < 1) { showAlert("payStep1Msg", "Kam se kam ₹1 amount daalein.", false); return; }
+      pendingAmount = amt; pickedSsBase64 = "";
+      document.getElementById("paySsInput").value = ""; document.getElementById("paySsPreview").style.display = "none";
+      document.getElementById("qrAmtLabel").textContent = "₹" + amt; document.getElementById("qrPanel").classList.remove("hidden");
       showAlert("payStep1Msg", "QR dikh gaya hai. Payment karke screenshot upload karein.", true);
     });
 
@@ -769,243 +563,90 @@
       const file = input.files && input.files[0];
       if (!file) { pickedSsBase64 = ""; return; }
       const reader = new FileReader();
-      reader.onload = function (ev) {
-        pickedSsBase64 = ev.target.result;
-        const img = document.getElementById("paySsPreview");
-        img.src = pickedSsBase64;
-        img.style.display = "block";
-      };
+      reader.onload = (ev) => { pickedSsBase64 = ev.target.result; const img = document.getElementById("paySsPreview"); img.src = pickedSsBase64; img.style.display = "block"; };
       reader.readAsDataURL(file);
     }
 
     async function submitPaymentProof() {
-      if (!currentUser || pendingAmount < 1) {
-        showAlert("payFinalMsg", "Pehle amount daal kar QR dikhayein.", false);
-        return;
-      }
-      if (!pickedSsBase64) {
-        showAlert("payFinalMsg", "Payment screenshot upload karna zaroori hai.", false);
-        return;
-      }
-
-      const phone = normPhone(currentUser.phone);
-      const payId = "PAY" + Date.now().toString().slice(-6);
-      const list = getRecordsList();
-      list.push({
-        id: payId,
-        phone: phone,
-        type: "topup",
-        platform: "Wallet Top-Up",
-        service: "Only Screenshot",
-        link: "User Phone: " + phone,
-        qty: 1,
-        amount: pendingAmount,
-        utr: "Only Screenshot",
-        screenshot: pickedSsBase64,
-        status: "Pending"
-      });
+      if (!currentUser || pendingAmount < 1) { showAlert("payFinalMsg", "Pehle amount daal kar QR dikhayein.", false); return; }
+      if (!pickedSsBase64) { showAlert("payFinalMsg", "Payment screenshot upload karna zaroori hai.", false); return; }
+      const phone = normPhone(currentUser.phone), payId = "PAY" + Date.now().toString().slice(-6), list = getRecordsList();
+      list.push({ id: payId, phone, type: "topup", platform: "Wallet Top-Up", service: "Only Screenshot", link: "User Phone: " + phone, qty: 1, amount: pendingAmount, utr: "Only Screenshot", screenshot: pickedSsBase64, status: "Pending" });
       saveRecordsList(list);
-
-      await sendToSheet({
-        action: "addRecord",
-        id: payId,
-        phone: phone,
-        type: "Top-Up",
-        platform: "Wallet Top-Up",
-        service: "Only Screenshot",
-        link: "User Phone: " + phone,
-        qty: 1,
-        amount: pendingAmount,
-        utr: "Only Screenshot",
-        status: "Pending",
-        deductBalance: false
-      });
-
-      const savedAmt = pendingAmount;
-      pendingAmount = 0;
+      await sendToSheet({ id: payId, phone, type: "Top-Up", platform: "Wallet Top-Up", service: "Only Screenshot", link: "User Phone: " + phone, qty: 1, amount: pendingAmount, utr: "Only Screenshot", screenshot: "Attached", status: "Pending" });
+      const savedAmt = pendingAmount; pendingAmount = 0;
       document.getElementById("qrPanel").classList.add("hidden");
       showAlert("payStep1Msg", "₹" + savedAmt + " payment proof Pending mein bhej diya gaya hai.", true);
-      refreshUserDashboard();
-      if (adminUnlocked) renderAdminRecords();
+      refreshUserDashboard(); if (adminUnlocked) renderAdminRecords();
     }
 
     function renderMyHistory(mine) {
       const body = document.getElementById("myHistoryBody");
-      if (!mine.length) {
-        body.innerHTML = '<tr><td colspan="5">Abhi aapki koi history nahi hai.</td></tr>';
-        return;
-      }
-      body.innerHTML = mine.slice().reverse().map(function (r) {
-        return (
-          '<tr>' +
-            '<td>' + r.id + '</td>' +
-            '<td>' + r.platform + ' — ' + r.service + '</td>' +
-            '<td>' + r.qty + '</td>' +
-            '<td>₹' + r.amount + '</td>' +
-            '<td><strong>' + r.status + '</strong></td>' +
-          '</tr>'
-        );
-      }).join("");
+      if (!mine.length) { body.innerHTML = '<tr><td colspan="5">Abhi aapki koi history nahi hai.</td></tr>'; return; }
+      body.innerHTML = mine.slice().reverse().map((r) => '<tr><td>' + r.id + "</td><td>" + r.platform + " — " + r.service + "</td><td>" + r.qty + "</td><td>₹" + r.amount + "</td><td><strong>" + r.status + "</strong></td></tr>").join("");
     }
 
-    function openSsModal(id) {
-      const src = ssStore[id];
-      if (!src) return;
-      document.getElementById("ssModalImg").src = src;
-      document.getElementById("ssModal").classList.remove("hidden");
-    }
-
-    function closeSsModal() {
-      document.getElementById("ssModal").classList.add("hidden");
-      document.getElementById("ssModalImg").src = "";
-    }
+    function openSsModal(id) { const src = ssStore[id]; if (!src) return; document.getElementById("ssModalImg").src = src; document.getElementById("ssModal").classList.remove("hidden"); }
+    function closeSsModal() { document.getElementById("ssModal").classList.add("hidden"); document.getElementById("ssModalImg").src = ""; }
 
     async function unlockAdminPanel() {
-      const pin = document.getElementById("adminPinInput").value.trim();
-      if (pin !== ADMIN_PIN) {
-        showAlert("adminPinMsg", "Galat password.", false);
-        return;
-      }
-      adminUnlocked = true;
-      document.getElementById("adminPinBox").classList.add("hidden");
-      document.getElementById("adminBodyArea").classList.remove("hidden");
+      if (document.getElementById("adminPinInput").value.trim() !== ADMIN_PIN) { showAlert("adminPinMsg", "Galat password.", false); return; }
+      adminUnlocked = true; document.getElementById("adminPinBox").classList.add("hidden"); document.getElementById("adminBodyArea").classList.remove("hidden");
       await syncAndRenderAdmin();
     }
 
-    function lockAdminPanel() {
-      adminUnlocked = false;
-      document.getElementById("adminPinInput").value = "";
-      document.getElementById("adminBodyArea").classList.add("hidden");
-      document.getElementById("adminPinBox").classList.remove("hidden");
-    }
-
-    async function syncAndRenderAdmin() {
-      if (!adminUnlocked) return;
-      await fetchAllSheetRecords();
-      renderAdminRecords();
-    }
+    function lockAdminPanel() { adminUnlocked = false; document.getElementById("adminPinInput").value = ""; document.getElementById("adminBodyArea").classList.add("hidden"); document.getElementById("adminPinBox").classList.remove("hidden"); }
+    async function syncAndRenderAdmin() { if (!adminUnlocked) return; await fetchAllSheetRecords(); renderAdminRecords(); }
 
     function renderAdminRecords() {
       if (!adminUnlocked) return;
-      const body = document.getElementById("adminRecordsBody");
-      const list = getRecordsList();
+      const body = document.getElementById("adminRecordsBody"), list = getRecordsList();
       ssStore = {};
-      showAlert("adminStatusMsg", "All users history loaded (Records synced).", true);
-
-      if (!list.length) {
-        body.innerHTML = '<tr><td colspan="10">Koi record nahi mila.</td></tr>';
-        return;
-      }
-
-      body.innerHTML = list.slice().reverse().map(function (r) {
+      showAlert("adminStatusMsg", "All users history loaded (Sheet synced).", true);
+      if (!list.length) { body.innerHTML = '<tr><td colspan="10">Koi record nahi mila.</td></tr>'; return; }
+      body.innerHTML = list.slice().reverse().map((r) => {
         let ssView = "-";
-        if (r.screenshot && String(r.screenshot).startsWith("data:image")) {
-          ssStore[r.id] = r.screenshot;
-          ssView = '<img src="' + r.screenshot + '" class="ss-thumb" alt="SS" onclick="openSsModal(\'' + r.id + '\')" />';
-        } else if (r.screenshot) {
-          ssView = String(r.screenshot);
-        }
-
+        if (r.screenshot && String(r.screenshot).startsWith("data:image")) { ssStore[r.id] = r.screenshot; ssView = '<img src="' + r.screenshot + '" class="ss-thumb" alt="SS" onclick="openSsModal(\'' + r.id + '\')" />'; }
+        else if (r.screenshot) { ssView = String(r.screenshot); }
         let actionBtn = "Done";
-        if (r.type === "topup" && r.status === "Pending") {
-          actionBtn = '<button type="button" class="btn btn-sm" onclick="adminApproveTopup(\'' + r.id + '\')">Approve</button>';
-        } else if (r.status !== "Completed" && r.status !== "Done" && r.status !== "Approved") {
-          actionBtn = '<button type="button" class="btn btn-outline btn-sm" onclick="adminCompleteItem(\'' + r.id + '\')">Done</button>';
-        }
-
-        return (
-          '<tr>' +
-            '<td>' + r.id + '</td>' +
-            '<td><strong>' + normPhone(r.phone) + '</strong></td>' +
-            '<td>' + r.platform + '<br><small>' + r.service + '</small></td>' +
-            '<td style="word-break:break-all;">' + r.link + '</td>' +
-            '<td>' + r.qty + '</td>' +
-            '<td>₹' + r.amount + '</td>' +
-            '<td>' + r.utr + '</td>' +
-            '<td>' + ssView + '</td>' +
-            '<td><strong>' + r.status + '</strong></td>' +
-            '<td>' + actionBtn + '</td>' +
-          '</tr>'
-        );
+        if (r.type === "topup" && r.status === "Pending") actionBtn = '<button type="button" class="btn btn-sm" onclick="adminApproveTopup(\'' + r.id + '\')">Approve</button>';
+        else if (!["Completed", "Approved", "Done"].includes(r.status)) actionBtn = '<button type="button" class="btn btn-outline btn-sm" onclick="adminCompleteItem(\'' + r.id + '\')">Done</button>';
+        return "<tr><td>" + r.id + "</td><td><strong>" + normPhone(r.phone) + "</strong></td><td>" + r.platform + "<br><small>" + r.service + '</small></td><td style="word-break:break-all;">' + r.link + "</td><td>" + r.qty + "</td><td>₹" + r.amount + "</td><td>" + r.utr + "</td><td>" + ssView + "</td><td><strong>" + r.status + "</strong></td><td>" + actionBtn + "</td></tr>";
       }).join("");
     }
 
     async function adminApproveTopup(id) {
       if (!adminUnlocked) return;
-      const list = getRecordsList();
-      const item = list.find(function (x) { return String(x.id) === String(id); });
+      const list = getRecordsList(), item = list.find((x) => String(x.id) === String(id));
       if (!item || item.status === "Approved") return;
-      item.status = "Approved";
-      saveRecordsList(list);
-
-      const addAmt = parseInt(item.amount, 10) || 0;
-      const prevBal = getBalanceFor(item.phone);
-      setBalanceFor(item.phone, prevBal + addAmt);
-
-      await sendToSheet({
-        action: "sendBalance",
-        phone: item.phone,
-        amount: addAmt
-      });
-
-      await sendToSheet({
-        action: "updateRecordStatus",
-        id: item.id,
-        status: "Approved"
-      });
-
-      renderAdminRecords();
-      refreshUserDashboard();
+      item.status = "Approved"; saveRecordsList(list);
+      setBalanceFor(item.phone, getBalanceFor(item.phone) + (parseInt(item.amount, 10) || 0));
+      await sendToSheet({ action: "done", id: item.id, status: "Approved" });
+      renderAdminRecords(); refreshUserDashboard();
     }
 
     async function adminCompleteItem(id) {
       if (!adminUnlocked) return;
-      const list = getRecordsList();
-      const item = list.find(function (x) { return String(x.id) === String(id); });
+      const list = getRecordsList(), item = list.find((x) => String(x.id) === String(id));
       if (!item) return;
-      item.status = "Done";
-      saveRecordsList(list);
-
-      await sendToSheet({
-        action: "updateRecordStatus",
-        id: item.id,
-        status: "Done"
-      });
-
-      renderAdminRecords();
-      refreshUserDashboard();
+      item.status = "Completed"; saveRecordsList(list);
+      await sendToSheet({ action: "done", id: item.id, status: "Completed" });
+      renderAdminRecords(); refreshUserDashboard();
     }
 
     function unlockPanel938() {
-      const pin = document.getElementById("pin938Input").value.trim();
-      if (pin !== PANEL_938_PIN) {
-        showAlert("pin938Msg", "Galat password.", false);
-        return;
-      }
-      panel938Unlocked = true;
-      document.getElementById("pin938Box").classList.add("hidden");
-      document.getElementById("panel938Content").classList.remove("hidden");
+      if (document.getElementById("pin938Input").value.trim() !== PANEL_938_PIN) { showAlert("pin938Msg", "Galat password.", false); return; }
+      panel938Unlocked = true; document.getElementById("pin938Box").classList.add("hidden"); document.getElementById("panel938Content").classList.remove("hidden");
     }
 
     async function applyQuickBalance938() {
       if (!panel938Unlocked) return;
-      const phone = normPhone(document.getElementById("quickAddPhone").value);
-      const amt = parseInt(document.getElementById("quickAddAmt").value, 10) || 0;
-      if (phone.length < 10 || amt < 1) {
-        showAlert("panel938Msg", "Sahi 10-digit phone number aur amount daalein.", false);
-        return;
-      }
+      const phone = normPhone(document.getElementById("quickAddPhone").value), amt = parseInt(document.getElementById("quickAddAmt").value, 10) || 0;
+      if (phone.length < 10 || amt < 1) { showAlert("panel938Msg", "Sahi 10-digit phone number aur amount daalein.", false); return; }
       const users = getUsersMap();
-      if (!users[phone]) {
-        users[phone] = { id: phone, phone: phone, pass: "0000", createdAt: Date.now() };
-        saveUsersMap(users);
-      }
+      if (!users[phone]) { users[phone] = { id: phone, phone, pass: "0000", createdAt: Date.now() }; saveUsersMap(users); }
       const nextBal = setBalanceFor(phone, getBalanceFor(phone) + amt);
-      await sendToSheet({
-        action: "sendBalance",
-        phone: phone,
-        amount: amt
-      });
+      await sendToSheet({ phone, type: "Deposit", platform: "Extra Panel", service: "Direct Balance Add", link: "", qty: 1, amount: amt, utr: "ADMIN938", status: "Approved", deductBalance: false });
       showAlert("panel938Msg", phone + " ka naya balance ₹" + nextBal + " ho gaya.", true);
       refreshUserDashboard();
     }
