@@ -313,8 +313,8 @@
           </table>
         </div>
       </div>
-  </div>
-                <div id="adminSection" class="card hidden">
+          </div>
+              <div id="adminSection" class="card hidden">
       <h2>Admin Panel</h2>
       <p class="sub">Sabhi users ki history, payment screenshots, top-up approval aur order completion.</p>
 
@@ -435,23 +435,28 @@
         return cleanMap;
       } catch (_) { return {}; }
     }
+
     function saveUsersMap(map) {
       try { localStorage.setItem("pg_users_v1", JSON.stringify(map)); }
       catch (_) {}
     }
+
     function getRecordsList() {
       try { return JSON.parse(localStorage.getItem("pg_records_v1") || "[]"); }
       catch (_) { return []; }
     }
+
     function saveRecordsList(list) {
       try { localStorage.setItem("pg_records_v1", JSON.stringify(list)); }
       catch (_) {}
     }
+
     function getBalanceFor(phone) {
       const p = normPhone(phone);
       try { return parseInt(localStorage.getItem("pg_bal_" + p) || "0", 10) || 0; }
       catch (_) { return 0; }
     }
+
     function setBalanceFor(phone, amt) {
       const p = normPhone(phone);
       const clean = Math.max(0, parseInt(amt, 10) || 0);
@@ -474,28 +479,23 @@
       const id = String(row.id || "");
       const phone = normPhone(row.phone);
       const rawType = String(row.type || "").toLowerCase();
-      const type = rawType.includes("top") ? "topup" : "order";
-      const localMatch = localMap[id] || {};
-      const ss = (row.screenshot && String(row.screenshot).startsWith("data:image"))
-        ? row.screenshot
-        : (localMatch.screenshot || "");
-
+      const type = rawType.includes("top") || rawType.includes("pay") ? "topup" : "order";
+      const prev = localMap[id] || {};
       return {
         id: id,
         phone: phone,
         type: type,
-        platform: row.platform || localMatch.platform || "Instagram",
-        service: row.service || localMatch.service || "",
-        link: row.link || localMatch.link || "",
-        qty: parseInt(row.qty, 10) || localMatch.qty || 0,
-        amount: parseInt(row.amount, 10) || localMatch.amount || 0,
-        utr: row.utr || localMatch.utr || "-",
-        screenshot: ss,
-        status: row.status || localMatch.status || "Pending"
+        platform: String(row.platform || prev.platform || ""),
+        service: String(row.service || prev.service || ""),
+        link: String(row.link || prev.link || ""),
+        qty: Number(row.qty || prev.qty || 0),
+        amount: Number(row.amount || prev.amount || 0),
+        utr: String(row.utr || prev.utr || "-"),
+        screenshot: prev.screenshot || (row.screenshot && String(row.screenshot).startsWith("data:image") ? row.screenshot : ""),
+        status: String(row.status || prev.status || "Pending")
       };
     }
-
-    async function fetchAllSheetRecords() {
+          async function fetchAllSheetRecords() {
       const localList = getRecordsList();
       const localMap = {};
       localList.forEach(function (item) {
@@ -505,8 +505,26 @@
       if (!SCRIPT_URL || SCRIPT_URL.includes("...")) return localList;
 
       try {
-        const res = await fetch(SCRIPT_URL);
+        const res = await fetch(SCRIPT_URL + (SCRIPT_URL.includes("?") ? "&" : "?") + "t=" + Date.now());
         const data = await res.json();
+
+        if (Array.isArray(data.users)) {
+          const uMap = getUsersMap();
+          data.users.forEach(function (u) {
+            const ph = normPhone(u.phone);
+            if (!ph) return;
+            uMap[ph] = Object.assign(
+              { id: ph, phone: ph, pass: (uMap[ph] && uMap[ph].pass) || "0000" },
+              uMap[ph],
+              { phone: ph }
+            );
+            if (typeof u.balance !== "undefined") {
+              setBalanceFor(ph, u.balance);
+            }
+          });
+          saveUsersMap(uMap);
+        }
+
         if (!Array.isArray(data.records)) return localList;
 
         const sheetRows = data.records
@@ -525,7 +543,8 @@
         return localList;
       }
     }
-        function toggleDotsMenu(ev) {
+
+    function toggleDotsMenu(ev) {
       if (ev) ev.stopPropagation();
       document.getElementById("dotsMenu").classList.toggle("hidden");
     }
@@ -576,13 +595,17 @@
 
       const users = getUsersMap();
       if (users[phone]) {
-        if (users[phone].pass !== pass) {
+        if (users[phone].pass && users[phone].pass !== "0000" && users[phone].pass !== pass) {
           showAlert("authMsg", "Galat password! Is number ki ID ke liye sahi 4-character password daalein.", false);
           return;
         }
+        users[phone].pass = pass;
+        saveUsersMap(users);
+        await sendToSheet({ action: "loginUser", phone: phone, password: pass });
       } else {
         users[phone] = { id: phone, phone: phone, pass: pass, createdAt: Date.now() };
         saveUsersMap(users);
+        await sendToSheet({ action: "registerUser", phone: phone, password: pass, balance: 0 });
       }
 
       currentUser = { id: phone, phone: phone, pass: pass };
@@ -701,6 +724,7 @@
       saveRecordsList(list);
 
       await sendToSheet({
+        action: "addRecord",
         id: newOrd.id,
         phone: newOrd.phone,
         type: "Order",
@@ -710,8 +734,8 @@
         qty: newOrd.qty,
         amount: newOrd.amount,
         utr: newOrd.utr,
-        screenshot: "No",
-        status: newOrd.status
+        status: newOrd.status,
+        deductBalance: true
       });
 
       document.getElementById("targetLink").value = "";
@@ -783,6 +807,7 @@
       saveRecordsList(list);
 
       await sendToSheet({
+        action: "addRecord",
         id: payId,
         phone: phone,
         type: "Top-Up",
@@ -792,8 +817,8 @@
         qty: 1,
         amount: pendingAmount,
         utr: "Only Screenshot",
-        screenshot: "Attached",
-        status: "Pending"
+        status: "Pending",
+        deductBalance: false
       });
 
       const savedAmt = pendingAmount;
@@ -829,6 +854,7 @@
       document.getElementById("ssModalImg").src = src;
       document.getElementById("ssModal").classList.remove("hidden");
     }
+
     function closeSsModal() {
       document.getElementById("ssModal").classList.add("hidden");
       document.getElementById("ssModalImg").src = "";
@@ -864,7 +890,7 @@
       const body = document.getElementById("adminRecordsBody");
       const list = getRecordsList();
       ssStore = {};
-      showAlert("adminStatusMsg", "All users history loaded (Sheet1 synced).", true);
+      showAlert("adminStatusMsg", "All users history loaded (Records synced).", true);
 
       if (!list.length) {
         body.innerHTML = '<tr><td colspan="10">Koi record nahi mila.</td></tr>';
@@ -883,7 +909,7 @@
         let actionBtn = "Done";
         if (r.type === "topup" && r.status === "Pending") {
           actionBtn = '<button type="button" class="btn btn-sm" onclick="adminApproveTopup(\'' + r.id + '\')">Approve</button>';
-        } else if (r.status !== "Completed" && r.status !== "Approved") {
+        } else if (r.status !== "Completed" && r.status !== "Done" && r.status !== "Approved") {
           actionBtn = '<button type="button" class="btn btn-outline btn-sm" onclick="adminCompleteItem(\'' + r.id + '\')">Done</button>';
         }
 
@@ -917,7 +943,13 @@
       setBalanceFor(item.phone, prevBal + addAmt);
 
       await sendToSheet({
-        action: "updateStatus",
+        action: "sendBalance",
+        phone: item.phone,
+        amount: addAmt
+      });
+
+      await sendToSheet({
+        action: "updateRecordStatus",
         id: item.id,
         status: "Approved"
       });
@@ -931,13 +963,13 @@
       const list = getRecordsList();
       const item = list.find(function (x) { return String(x.id) === String(id); });
       if (!item) return;
-      item.status = "Completed";
+      item.status = "Done";
       saveRecordsList(list);
 
       await sendToSheet({
-        action: "updateStatus",
+        action: "updateRecordStatus",
         id: item.id,
-        status: "Completed"
+        status: "Done"
       });
 
       renderAdminRecords();
@@ -955,7 +987,7 @@
       document.getElementById("panel938Content").classList.remove("hidden");
     }
 
-    function applyQuickBalance938() {
+    async function applyQuickBalance938() {
       if (!panel938Unlocked) return;
       const phone = normPhone(document.getElementById("quickAddPhone").value);
       const amt = parseInt(document.getElementById("quickAddAmt").value, 10) || 0;
@@ -969,6 +1001,11 @@
         saveUsersMap(users);
       }
       const nextBal = setBalanceFor(phone, getBalanceFor(phone) + amt);
+      await sendToSheet({
+        action: "sendBalance",
+        phone: phone,
+        amount: amt
+      });
       showAlert("panel938Msg", phone + " ka naya balance ₹" + nextBal + " ho gaya.", true);
       refreshUserDashboard();
     }
