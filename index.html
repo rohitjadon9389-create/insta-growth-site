@@ -158,8 +158,8 @@
       background: #ffffff; border: 2px solid #ffffff; object-fit: contain;
     }
   </style>
-</head>
-<body>
+  </head>
+  <body>
   <div class="wrap">
     <div class="topbar">
       <div class="brand-box">
@@ -231,9 +231,8 @@
           <div class="stat-val" id="userBalanceText">₹0</div>
           <div class="stat-lbl">Total Balance (Aapki ID)</div>
         </div>
-      </div>
-
-      <div class="nav-row">
+  </div>
+        <div class="nav-row">
         <button type="button" class="nav-btn active" id="btnTabOrder" onclick="switchSection('order')">New Order</button>
         <button type="button" class="nav-btn" id="btnTabAddPay" onclick="switchSection('addpay')">Add Payment</button>
         <button type="button" class="nav-btn" id="btnTabHistory" onclick="switchSection('history')">My History</button>
@@ -293,8 +292,8 @@
           <button type="button" class="btn" onclick="submitPaymentProof()">Submit Payment (Pending)</button>
           <div id="payFinalMsg" class="msg"></div>
         </div>
-            </div>
-                  <div id="historySection" class="card hidden">
+      </div>
+            <div id="historySection" class="card hidden">
         <h2>My History</h2>
         <p class="sub">Sirf aapki ID ke orders aur payments yahan dikhenge.</p>
         <div class="table-wrap">
@@ -383,8 +382,7 @@
     <img id="ssModalImg" class="ss-modal-img" alt="Full Screenshot" onclick="event.stopPropagation()" />
     <button type="button" class="btn btn-sm" style="margin-top:12px;" onclick="closeSsModal()">Close Preview</button>
   </div>
-
-  <script>
+    <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzzt2ZM0xw66aBrKdVsHk_2VoUAE17DY7qlDXBa_-g7jx8dv5Qp43UssiMZZi1Rd2Kz/exec";
     const ADMIN_PIN = "572732";
     const PANEL_938_PIN = "938933";
@@ -468,118 +466,7 @@
     function sendToSheet(payload) {
       const cleanPayload = Object.assign({}, payload);
       if (cleanPayload.phone) cleanPayload.phone = normPhone(cleanPayload.phone);
-      return fetch(SCRIPT_URL, {
-        method: "POST",
-        mode: "no-cors",
-        body: JSON.stringify(cleanPayload)
-      }).catch(function () {});
-    }
-
-    function normalizeSheetRow(row, localMap) {
-      const id = String(row.id || "");
-      const phone = normPhone(row.phone);
-      const rawType = String(row.type || "").toLowerCase();
-      const type = rawType.includes("top") || rawType.includes("deposit") ? "topup" : "order";
-      const prev = (localMap && localMap[id]) || {};
-
-      return {
-        id: id,
-        phone: phone,
-        type: type,
-        platform: String(row.platform || prev.platform || ""),
-        service: String(row.service || prev.service || ""),
-        link: String(row.link || prev.link || ""),
-        qty: parseInt(row.qty, 10) || parseInt(prev.qty, 10) || 0,
-        amount: parseInt(row.amount, 10) || parseInt(prev.amount, 10) || 0,
-        utr: String(row.utr || prev.utr || "-"),
-        screenshot: prev.screenshot || String(row.screenshot || ""),
-        status: String(row.status || prev.status || "Pending")
-      };
-    }
-      <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzzt2ZM0xw66aBrKdVsHk_2VoUAE17DY7qlDXBa_-g7jx8dv5Qp43UssiMZZi1Rd2Kz/exec";
-    const ADMIN_PIN = "572732";
-    const PANEL_938_PIN = "938933";
-
-    const PRICING = {
-      Instagram: {
-        Views:         { rate: 1,   per: 2500, min: 9001, label: "₹1 / 2.5k views (Min: 9k se zyada)" },
-        "Story Views": { rate: 120, per: 1000, min: 200,  label: "₹120 / 1k story views (Min: 200)" },
-        Likes:         { rate: 30,  per: 1000, min: 501,  label: "₹30 / 1k likes (Min: 500 se zyada)" },
-        Comments:      { rate: 120, per: 1000, min: 101,  label: "₹120 / 1k comments (Min: 100 se upar)" },
-        Followers:     { rate: 150, per: 1000, min: 1,    label: "₹150 / 1k followers" }
-      },
-      YouTube: {
-        Views:       { rate: 80,  per: 1000, min: 500, label: "₹80 / 1k views (Min: 500)" },
-        Subscribers: { rate: 250, per: 1000, min: 100, label: "₹250 / 1k subscribers (Min: 100)" },
-        Likes:       { rate: 40,  per: 1000, min: 200, label: "₹40 / 1k likes (Min: 200)" }
-      }
-    };
-
-    let currentUser = null;
-    let pendingAmount = 0;
-    let pickedSsBase64 = "";
-    let adminUnlocked = false;
-    let panel938Unlocked = false;
-    let ssStore = {};
-
-    function normPhone(p) {
-      const d = String(p || "").replace(/\D/g, "");
-      return d.length > 10 ? d.slice(-10) : d;
-    }
-
-    function showAlert(id, text, ok) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.textContent = text;
-      el.className = "msg " + (ok ? "ok" : "err");
-      el.style.display = "block";
-    }
-
-    function getUsersMap() {
-      try {
-        const raw = JSON.parse(localStorage.getItem("pg_users_v1") || "{}");
-        const cleanMap = {};
-        Object.keys(raw).forEach(function (k) {
-          const p = normPhone(k);
-          if (p) cleanMap[p] = raw[k];
-        });
-        return cleanMap;
-      } catch (_) { return {}; }
-    }
-
-    function saveUsersMap(map) {
-      try { localStorage.setItem("pg_users_v1", JSON.stringify(map)); }
-      catch (_) {}
-    }
-
-    function getRecordsList() {
-      try { return JSON.parse(localStorage.getItem("pg_records_v1") || "[]"); }
-      catch (_) { return []; }
-    }
-
-    function saveRecordsList(list) {
-      try { localStorage.setItem("pg_records_v1", JSON.stringify(list)); }
-      catch (_) {}
-    }
-
-    function getBalanceFor(phone) {
-      const p = normPhone(phone);
-      try { return parseInt(localStorage.getItem("pg_bal_" + p) || "0", 10) || 0; }
-      catch (_) { return 0; }
-    }
-
-    function setBalanceFor(phone, amt) {
-      const p = normPhone(phone);
-      const clean = Math.max(0, parseInt(amt, 10) || 0);
-      try { localStorage.setItem("pg_bal_" + p, String(clean)); }
-      catch (_) {}
-      return clean;
-    }
-
-    function sendToSheet(payload) {
-      const cleanPayload = Object.assign({}, payload);
-      if (cleanPayload.phone) cleanPayload.phone = normPhone(cleanPayload.phone);
+      if (!SCRIPT_URL || SCRIPT_URL.includes("...")) return Promise.resolve();
       return fetch(SCRIPT_URL, {
         method: "POST",
         mode: "no-cors",
@@ -622,7 +509,7 @@
         const res = await fetch(SCRIPT_URL);
         const data = await res.json();
 
-        if (Array.isArray(data.users)) {
+        if (data && Array.isArray(data.users)) {
           const uMap = getUsersMap();
           data.users.forEach(function (u) {
             const p = normPhone(u.phone);
@@ -643,7 +530,7 @@
           saveUsersMap(uMap);
         }
 
-        if (!Array.isArray(data.records)) return localList;
+        if (!data || !Array.isArray(data.records)) return localList;
 
         const sheetRows = data.records
           .filter(function (r) { return r && r.id; })
@@ -661,8 +548,7 @@
         return localList;
       }
     }
-
-    function toggleDotsMenu(ev) {
+          function toggleDotsMenu(ev) {
       if (ev) ev.stopPropagation();
       document.getElementById("dotsMenu").classList.toggle("hidden");
     }
@@ -954,7 +840,8 @@
       refreshUserDashboard();
       if (adminUnlocked) renderAdminRecords();
     }
-        function renderMyHistory(mine) {
+
+    function renderMyHistory(mine) {
       const body = document.getElementById("myHistoryBody");
       if (!mine.length) {
         body.innerHTML = '<tr><td colspan="5">Abhi aapki koi history nahi hai.</td></tr>';
