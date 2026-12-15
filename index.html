@@ -237,8 +237,8 @@
         <button type="button" class="nav-btn active" id="btnTabOrder" onclick="switchSection('order')">New Order</button>
         <button type="button" class="nav-btn" id="btnTabAddPay" onclick="switchSection('addpay')">Add Payment</button>
         <button type="button" class="nav-btn" id="btnTabHistory" onclick="switchSection('history')">My History</button>
-      </div>
-            <div id="orderSection" class="card">
+          </div>
+                  <div id="orderSection" class="card">
         <h2>New Order</h2>
         <p class="sub">Apne wallet balance se order lagayein.</p>
         <form id="orderForm">
@@ -382,9 +382,9 @@
   <div id="ssModal" class="ss-modal hidden" onclick="closeSsModal()">
     <img id="ssModalImg" class="ss-modal-img" alt="Full Screenshot" onclick="event.stopPropagation()" />
     <button type="button" class="btn btn-sm" style="margin-top:12px;" onclick="closeSsModal()">Close Preview</button>
-  </div>
-    <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby_b8-9vHqBDKwfwDuAjtB64o2l1F8CbgcyX8au86I26IZvF34AwRDqaFRDxVf2PgJ6/exec";
+          </div>
+            <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyqUTCCwVm9Cbd6ZXaPyOb7nDgfAKiACWz2sAax_E_b7mI0D6o_EZPQcR5ODWn-pgM/exec";
     const ADMIN_PIN = "572732";
     const PANEL_938_PIN = "938933";
 
@@ -547,7 +547,7 @@
       showAlert("orderMsg", "Order " + newOrd.id + " (₹" + amt + ") lag gaya!", true);
       refreshUserDashboard(); if (adminUnlocked) renderAdminRecords();
     });
-          function onQrError(img) { img.style.display = "none"; document.getElementById("qrErrText").classList.remove("hidden"); }
+                  function onQrError(img) { img.style.display = "none"; document.getElementById("qrErrText").classList.remove("hidden"); }
 
     document.getElementById("payStepForm").addEventListener("submit", function (e) {
       e.preventDefault();
