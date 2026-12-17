@@ -65,8 +65,7 @@
       color: var(--text); cursor: pointer; display: block;
     }
     .dots-item:hover { background: var(--soft); color: var(--green-dark); }
-
-    .card {
+        .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 16px;
       padding: 16px; margin-top: 14px; box-shadow: 0 4px 14px rgba(17, 24, 39, 0.04);
     }
@@ -158,8 +157,8 @@
       background: #ffffff; border: 2px solid #ffffff; object-fit: contain;
     }
   </style>
-  </head>
-  <body>
+</head>
+<body>
   <div class="wrap">
     <div class="topbar">
       <div class="brand-box">
@@ -231,8 +230,9 @@
           <div class="stat-val" id="userBalanceText">₹0</div>
           <div class="stat-lbl">Total Balance (Aapki ID)</div>
         </div>
-  </div>
-        <div class="nav-row">
+      </div>
+
+      <div class="nav-row">
         <button type="button" class="nav-btn active" id="btnTabOrder" onclick="switchSection('order')">New Order</button>
         <button type="button" class="nav-btn" id="btnTabAddPay" onclick="switchSection('addpay')">Add Payment</button>
         <button type="button" class="nav-btn" id="btnTabHistory" onclick="switchSection('history')">My History</button>
@@ -382,8 +382,9 @@
     <img id="ssModalImg" class="ss-modal-img" alt="Full Screenshot" onclick="event.stopPropagation()" />
     <button type="button" class="btn btn-sm" style="margin-top:12px;" onclick="closeSsModal()">Close Preview</button>
   </div>
-    <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzzt2ZM0xw66aBrKdVsHk_2VoUAE17DY7qlDXBa_-g7jx8dv5Qp43UssiMZZi1Rd2Kz/exec";
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw5Y5_pWM-uVcgQLgP80YwZaXW-wWYdN1P6nbIwUSOIAas-PBejqilo_o-fTKZ7ncQ5/exec";
     const ADMIN_PIN = "572732";
     const PANEL_938_PIN = "938933";
 
@@ -408,8 +409,7 @@
     let adminUnlocked = false;
     let panel938Unlocked = false;
     let ssStore = {};
-
-    function normPhone(p) {
+        function normPhone(p) {
       const d = String(p || "").replace(/\D/g, "");
       return d.length > 10 ? d.slice(-10) : d;
     }
@@ -422,23 +422,6 @@
       el.style.display = "block";
     }
 
-    function getUsersMap() {
-      try {
-        const raw = JSON.parse(localStorage.getItem("pg_users_v1") || "{}");
-        const cleanMap = {};
-        Object.keys(raw).forEach(function (k) {
-          const p = normPhone(k);
-          if (p) cleanMap[p] = raw[k];
-        });
-        return cleanMap;
-      } catch (_) { return {}; }
-    }
-
-    function saveUsersMap(map) {
-      try { localStorage.setItem("pg_users_v1", JSON.stringify(map)); }
-      catch (_) {}
-    }
-
     function getRecordsList() {
       try { return JSON.parse(localStorage.getItem("pg_records_v1") || "[]"); }
       catch (_) { return []; }
@@ -449,88 +432,101 @@
       catch (_) {}
     }
 
-    function getBalanceFor(phone) {
-      const p = normPhone(phone);
-      try { return parseInt(localStorage.getItem("pg_bal_" + p) || "0", 10) || 0; }
-      catch (_) { return 0; }
+    function getUsersCache() {
+      try { return JSON.parse(localStorage.getItem("pg_users_cache_v1") || "[]"); }
+      catch (_) { return []; }
     }
 
-    function setBalanceFor(phone, amt) {
-      const p = normPhone(phone);
-      const clean = Math.max(0, parseInt(amt, 10) || 0);
-      try { localStorage.setItem("pg_bal_" + p, String(clean)); }
+    function saveUsersCache(list) {
+      try { localStorage.setItem("pg_users_cache_v1", JSON.stringify(list)); }
       catch (_) {}
-      return clean;
     }
 
-    function sendToSheet(payload) {
-      const cleanPayload = Object.assign({}, payload);
-      if (cleanPayload.phone) cleanPayload.phone = normPhone(cleanPayload.phone);
-      if (!SCRIPT_URL || SCRIPT_URL.includes("...")) return Promise.resolve();
-      return fetch(SCRIPT_URL, {
+    function saveSession(user) {
+      try {
+        if (user) localStorage.setItem("pg_session_v1", JSON.stringify(user));
+        else localStorage.removeItem("pg_session_v1");
+      } catch (_) {}
+    }
+
+    function loadSession() {
+      try { return JSON.parse(localStorage.getItem("pg_session_v1") || "null"); }
+      catch (_) { return null; }
+    }
+
+    async function postToSheet(payload) {
+      const clean = Object.assign({}, payload);
+      if (clean.phone) clean.phone = normPhone(clean.phone);
+      const res = await fetch(SCRIPT_URL, {
         method: "POST",
-        mode: "no-cors",
-        body: JSON.stringify(cleanPayload)
-      }).catch(function () {});
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(clean)
+      });
+      try {
+        return await res.json();
+      } catch (_) {
+        return { ok: true };
+      }
     }
 
     function normalizeSheetRow(row, localMap) {
       const id = String(row.id || "");
       const phone = normPhone(row.phone);
       const rawType = String(row.type || "").toLowerCase();
-      const type = rawType.includes("top") || rawType.includes("deposit") ? "topup" : "order";
-      const prev = (localMap && localMap[id]) || {};
-
+      const type = rawType.includes("top") ? "topup" : "order";
+      const existing = localMap[id] || {};
+      let screenshot = existing.screenshot || "";
+      if (!screenshot && row.screenshot && String(row.screenshot).startsWith("data:image")) {
+        screenshot = String(row.screenshot);
+      } else if (!screenshot && row.screenshot) {
+        screenshot = String(row.screenshot);
+      }
       return {
         id: id,
         phone: phone,
         type: type,
-        platform: String(row.platform || prev.platform || ""),
-        service: String(row.service || prev.service || ""),
-        link: String(row.link || prev.link || ""),
-        qty: parseInt(row.qty, 10) || parseInt(prev.qty, 10) || 0,
-        amount: parseInt(row.amount, 10) || parseInt(prev.amount, 10) || 0,
-        utr: String(row.utr || prev.utr || "-"),
-        screenshot: prev.screenshot || String(row.screenshot || ""),
-        status: String(row.status || prev.status || "Pending")
+        platform: String(row.platform || row.plateform || existing.platform || "Instagram"),
+        service: String(row.service || existing.service || ""),
+        link: String(row.link || existing.link || ""),
+        qty: parseInt(row.qty, 10) || parseInt(existing.qty, 10) || 0,
+        amount: parseInt(row.amount, 10) || parseInt(existing.amount, 10) || 0,
+        utr: String(row.utr || existing.utr || "-"),
+        screenshot: screenshot,
+        status: String(row.status || existing.status || "Pending")
       };
     }
 
-    async function fetchAllSheetRecords() {
+    async function fetchSheetState() {
       const localList = getRecordsList();
       const localMap = {};
       localList.forEach(function (item) {
         if (item && item.id) localMap[String(item.id)] = item;
       });
 
-      if (!SCRIPT_URL || SCRIPT_URL.includes("...")) return localList;
+      if (!SCRIPT_URL || SCRIPT_URL.includes("...")) {
+        return { users: getUsersCache(), records: localList };
+      }
 
       try {
-        const res = await fetch(SCRIPT_URL);
+        const res = await fetch(SCRIPT_URL + "?t=" + Date.now());
         const data = await res.json();
-
-        if (data && Array.isArray(data.users)) {
-          const uMap = getUsersMap();
-          data.users.forEach(function (u) {
-            const p = normPhone(u.phone);
-            if (!p) return;
-            if (!uMap[p]) {
-              uMap[p] = {
-                id: p,
-                phone: p,
-                pass: String(u.password || u.pass || "0000"),
+        const users = Array.isArray(data.users)
+          ? data.users.map(function (u) {
+              return {
+                phone: normPhone(u.phone),
                 name: String(u.name || ""),
-                createdAt: Date.now()
+                password: String(u.password || ""),
+                balance: Math.max(0, parseInt(u.balance, 10) || 0),
+                orders: Math.max(0, parseInt(u.orders, 10) || 0),
+                spent: Math.max(0, parseInt(u.spent, 10) || 0)
               };
-            }
-            if (typeof u.balance !== "undefined" && !isNaN(Number(u.balance))) {
-              setBalanceFor(p, Number(u.balance));
-            }
-          });
-          saveUsersMap(uMap);
-        }
+            }).filter(function (u) { return u.phone.length >= 10; })
+          : getUsersCache();
+        saveUsersCache(users);
 
-        if (!data || !Array.isArray(data.records)) return localList;
+        if (!Array.isArray(data.records)) {
+          return { users: users, records: localList };
+        }
 
         const sheetRows = data.records
           .filter(function (r) { return r && r.id; })
@@ -543,12 +539,19 @@
 
         const merged = sheetRows.concat(pendingLocal);
         saveRecordsList(merged);
-        return merged;
+        return { users: users, records: merged };
       } catch (_) {
-        return localList;
+        return { users: getUsersCache(), records: localList };
       }
     }
-          function toggleDotsMenu(ev) {
+
+    function findSheetUser(phone, usersList) {
+      const p = normPhone(phone);
+      const list = Array.isArray(usersList) ? usersList : getUsersCache();
+      return list.find(function (u) { return normPhone(u.phone) === p; }) || null;
+    }
+
+    function toggleDotsMenu(ev) {
       if (ev) ev.stopPropagation();
       document.getElementById("dotsMenu").classList.toggle("hidden");
     }
@@ -568,7 +571,7 @@
     async function openPanelFromMenu(panelKey) {
       document.getElementById("dotsMenu").classList.add("hidden");
       hideAllMainCards();
-      await fetchAllSheetRecords();
+      await fetchSheetState();
       if (panelKey === "admin572732") {
         document.getElementById("adminSection").classList.remove("hidden");
         if (adminUnlocked) renderAdminRecords();
@@ -577,10 +580,11 @@
       }
     }
 
-    function backToMainView() {
+    async function backToMainView() {
       hideAllMainCards();
       if (currentUser) {
         document.getElementById("appArea").classList.remove("hidden");
+        await fetchSheetState();
         refreshUserDashboard();
       } else {
         document.getElementById("loginCard").classList.remove("hidden");
@@ -597,31 +601,37 @@
         return;
       }
 
-      await fetchAllSheetRecords();
-      const users = getUsersMap();
+      const state = await fetchSheetState();
+      const existingUser = findSheetUser(phone, state.users);
 
-      if (users[phone]) {
-        if (users[phone].pass && users[phone].pass !== pass) {
+      if (existingUser) {
+        if (String(existingUser.password) !== pass) {
           showAlert("authMsg", "Galat password! Is number ki ID ke liye sahi 4-character password daalein.", false);
           return;
         }
-        if (!users[phone].pass) {
-          users[phone].pass = pass;
-          saveUsersMap(users);
-        }
       } else {
-        users[phone] = { id: phone, phone: phone, pass: pass, createdAt: Date.now() };
-        saveUsersMap(users);
-        await sendToSheet({
+        const regRes = await postToSheet({
           action: "register",
           phone: phone,
           name: "User " + phone,
           password: pass,
-          balance: 0
+          balance: 0,
+          orders: 0,
+          spent: 0
         });
+        if (regRes && regRes.ok === false) {
+          showAlert("authMsg", regRes.error || "Registration mein dikkat aayi.", false);
+          return;
+        }
+        const updated = getUsersCache();
+        if (!findSheetUser(phone, updated)) {
+          updated.push({ phone: phone, name: "User " + phone, password: pass, balance: 0, orders: 0, spent: 0 });
+          saveUsersCache(updated);
+        }
       }
 
-      currentUser = { id: phone, phone: phone, pass: pass };
+      currentUser = { phone: phone, password: pass };
+      saveSession(currentUser);
       document.getElementById("loginPhone").value = phone;
       document.getElementById("loginPass").value = "";
       hideAllMainCards();
@@ -629,12 +639,13 @@
       syncServices();
       refreshUserDashboard();
       switchSection("order");
-      await fetchAllSheetRecords();
+      await fetchSheetState();
       refreshUserDashboard();
     });
 
     function logoutCustomer() {
       currentUser = null;
+      saveSession(null);
       document.getElementById("loginPhone").value = "";
       document.getElementById("loginPass").value = "";
       hideAllMainCards();
@@ -644,17 +655,22 @@
     function refreshUserDashboard() {
       if (!currentUser) return;
       const phone = normPhone(currentUser.phone);
-      const bal = getBalanceFor(phone);
+      const uRow = findSheetUser(phone, getUsersCache());
       const mine = getRecordsList().filter(function (r) { return normPhone(r.phone) === phone; });
       const ordersOnly = mine.filter(function (r) { return r.type === "order"; });
-      const spent = ordersOnly.reduce(function (sum, item) {
+
+      const sheetSpent = uRow ? (parseInt(uRow.spent, 10) || 0) : 0;
+      const calcSpent = ordersOnly.reduce(function (sum, item) {
         return sum + (parseInt(item.amount, 10) || 0);
       }, 0);
+      const spent = uRow ? Math.max(sheetSpent, calcSpent) : calcSpent;
+      const orderCount = uRow ? Math.max(parseInt(uRow.orders, 10) || 0, ordersOnly.length) : ordersOnly.length;
+      const bal = uRow ? (parseInt(uRow.balance, 10) || 0) : 0;
 
-      document.getElementById("welcomeUserText").textContent = "User " + phone;
+      document.getElementById("welcomeUserText").textContent = (uRow && uRow.name) ? uRow.name : ("User " + phone);
       document.getElementById("activePhoneText").textContent = phone;
       document.getElementById("userSpentText").textContent = "₹" + spent;
-      document.getElementById("userOrdersCountText").textContent = String(ordersOnly.length);
+      document.getElementById("userOrdersCountText").textContent = String(orderCount);
       document.getElementById("userBalanceText").textContent = "₹" + bal;
 
       renderMyHistory(mine);
@@ -711,17 +727,42 @@
         showAlert("orderMsg", "Minimum quantity " + rule.min + " honi chahiye.", false);
         return;
       }
-      const bal = getBalanceFor(phone);
+
+      const latestState = await fetchSheetState();
+      const uRow = findSheetUser(phone, latestState.users);
+      const bal = uRow ? (parseInt(uRow.balance, 10) || 0) : 0;
+
       if (bal < amt) {
         showAlert("orderMsg", "Balance kam hai (Available: ₹" + bal + ", Needed: ₹" + amt + "). Add Payment se balance add karein.", false);
         return;
       }
 
-      setBalanceFor(phone, bal - amt);
+      const nextBal = bal - amt;
+      const nextOrders = (uRow ? (parseInt(uRow.orders, 10) || 0) : 0) + 1;
+      const nextSpent = (uRow ? (parseInt(uRow.spent, 10) || 0) : 0) + amt;
 
+      const usersCache = getUsersCache();
+      const idx = usersCache.findIndex(function (u) { return normPhone(u.phone) === phone; });
+      if (idx >= 0) {
+        usersCache[idx].balance = nextBal;
+        usersCache[idx].orders = nextOrders;
+        usersCache[idx].spent = nextSpent;
+      } else {
+        usersCache.push({
+          phone: phone,
+          name: "User " + phone,
+          password: currentUser.password || "",
+          balance: nextBal,
+          orders: nextOrders,
+          spent: nextSpent
+        });
+      }
+      saveUsersCache(usersCache);
+
+      const newOrdId = "ORD" + Date.now().toString().slice(-6);
       const list = getRecordsList();
-      const newOrd = {
-        id: "ORD" + Date.now().toString().slice(-6),
+      list.push({
+        id: newOrdId,
         phone: phone,
         type: "order",
         platform: platform,
@@ -732,27 +773,30 @@
         utr: "-",
         screenshot: "",
         status: "Processing"
-      };
-      list.push(newOrd);
+      });
       saveRecordsList(list);
 
-      await sendToSheet({
-        id: newOrd.id,
-        phone: newOrd.phone,
+      await postToSheet({
+        action: "placeOrder",
+        id: newOrdId,
+        phone: phone,
         type: "Order",
-        platform: newOrd.platform,
-        service: newOrd.service,
-        link: newOrd.link,
-        qty: newOrd.qty,
-        amount: newOrd.amount,
-        utr: newOrd.utr,
+        plateform: platform,
+        platform: platform,
+        service: service,
+        link: link,
+        qty: qty,
+        amount: amt,
+        utr: "-",
         screenshot: "No",
-        status: newOrd.status,
-        deductBalance: true
+        status: "Processing",
+        balance: nextBal,
+        orders: nextOrders,
+        spent: nextSpent
       });
 
       document.getElementById("targetLink").value = "";
-      showAlert("orderMsg", "Order " + newOrd.id + " (₹" + amt + ") lag gaya!", true);
+      showAlert("orderMsg", "Order " + newOrdId + " (₹" + amt + ") lag gaya!", true);
       refreshUserDashboard();
       if (adminUnlocked) renderAdminRecords();
     });
@@ -777,8 +821,7 @@
       document.getElementById("qrPanel").classList.remove("hidden");
       showAlert("payStep1Msg", "QR dikh gaya hai. Payment karke screenshot upload karein.", true);
     });
-
-    function onPickScreenshot(input) {
+        function onPickScreenshot(input) {
       const file = input.files && input.files[0];
       if (!file) { pickedSsBase64 = ""; return; }
       const reader = new FileReader();
@@ -819,10 +862,12 @@
       });
       saveRecordsList(list);
 
-      await sendToSheet({
+      await postToSheet({
+        action: "addTopup",
         id: payId,
         phone: phone,
         type: "Top-Up",
+        plateform: "Wallet Top-Up",
         platform: "Wallet Top-Up",
         service: "Only Screenshot",
         link: "User Phone: " + phone,
@@ -866,7 +911,6 @@
       document.getElementById("ssModalImg").src = src;
       document.getElementById("ssModal").classList.remove("hidden");
     }
-
     function closeSsModal() {
       document.getElementById("ssModal").classList.add("hidden");
       document.getElementById("ssModalImg").src = "";
@@ -893,7 +937,7 @@
 
     async function syncAndRenderAdmin() {
       if (!adminUnlocked) return;
-      await fetchAllSheetRecords();
+      await fetchSheetState();
       renderAdminRecords();
     }
 
@@ -902,7 +946,7 @@
       const body = document.getElementById("adminRecordsBody");
       const list = getRecordsList();
       ssStore = {};
-      showAlert("adminStatusMsg", "All users history loaded (Sheet synced).", true);
+      showAlert("adminStatusMsg", "All users history loaded (Google Sheet synced).", true);
 
       if (!list.length) {
         body.innerHTML = '<tr><td colspan="10">Koi record nahi mila.</td></tr>';
@@ -951,15 +995,26 @@
       saveRecordsList(list);
 
       const addAmt = parseInt(item.amount, 10) || 0;
-      const prevBal = getBalanceFor(item.phone);
-      setBalanceFor(item.phone, prevBal + addAmt);
+      const uRow = findSheetUser(item.phone, getUsersCache());
+      const nextBal = (uRow ? (parseInt(uRow.balance, 10) || 0) : 0) + addAmt;
 
-      await sendToSheet({
+      const usersCache = getUsersCache();
+      const idx = usersCache.findIndex(function (u) { return normPhone(u.phone) === normPhone(item.phone); });
+      if (idx >= 0) {
+        usersCache[idx].balance = nextBal;
+        saveUsersCache(usersCache);
+      }
+
+      await postToSheet({
         action: "updateStatus",
         id: item.id,
-        status: "Approved"
+        phone: normPhone(item.phone),
+        status: "Approved",
+        addBalance: addAmt,
+        balance: nextBal
       });
 
+      await fetchSheetState();
       renderAdminRecords();
       refreshUserDashboard();
     }
@@ -972,12 +1027,14 @@
       item.status = "Completed";
       saveRecordsList(list);
 
-      await sendToSheet({
+      await postToSheet({
         action: "updateStatus",
         id: item.id,
+        phone: normPhone(item.phone),
         status: "Completed"
       });
 
+      await fetchSheetState();
       renderAdminRecords();
       refreshUserDashboard();
     }
@@ -1001,30 +1058,48 @@
         showAlert("panel938Msg", "Sahi 10-digit phone number aur amount daalein.", false);
         return;
       }
-      const users = getUsersMap();
-      if (!users[phone]) {
-        users[phone] = { id: phone, phone: phone, pass: "0000", createdAt: Date.now() };
-        saveUsersMap(users);
-      }
-      const nextBal = setBalanceFor(phone, getBalanceFor(phone) + amt);
 
-      await sendToSheet({
-        id: "TOP" + Date.now().toString().slice(-6),
+      const state = await fetchSheetState();
+      const uRow = findSheetUser(phone, state.users);
+      const nextBal = (uRow ? (parseInt(uRow.balance, 10) || 0) : 0) + amt;
+
+      const usersCache = getUsersCache();
+      const idx = usersCache.findIndex(function (u) { return normPhone(u.phone) === phone; });
+      if (idx >= 0) {
+        usersCache[idx].balance = nextBal;
+      } else {
+        usersCache.push({ phone: phone, name: "User " + phone, password: "", balance: nextBal, orders: 0, spent: 0 });
+      }
+      saveUsersCache(usersCache);
+
+      await postToSheet({
+        action: "addBalance",
         phone: phone,
-        type: "Top-Up",
-        platform: "Direct Balance",
-        service: "Extra Panel Add",
-        link: "User Phone: " + phone,
-        qty: 1,
-        amount: amt,
-        utr: "Direct Add",
-        screenshot: "-",
-        status: "Approved"
+        addBalance: amt,
+        balance: nextBal
       });
 
+      await fetchSheetState();
       showAlert("panel938Msg", phone + " ka naya balance ₹" + nextBal + " ho gaya.", true);
       refreshUserDashboard();
     }
+
+    window.addEventListener("DOMContentLoaded", async function () {
+      const savedSession = loadSession();
+      if (savedSession && normPhone(savedSession.phone).length >= 10) {
+        currentUser = {
+          phone: normPhone(savedSession.phone),
+          password: String(savedSession.password || "")
+        };
+        hideAllMainCards();
+        document.getElementById("appArea").classList.remove("hidden");
+        syncServices();
+        refreshUserDashboard();
+        switchSection("order");
+        await fetchSheetState();
+        refreshUserDashboard();
+      }
+    });
   </script>
 </body>
 </html>
