@@ -1,1105 +1,818 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Prime Growth — SMM Panel</title>
+  <title>PRIME GROWTH — Simple SMM Panel</title>
   <style>
     :root {
-      --bg: #f3f7f4;
+      --bg: #f4f7f5;
       --card: #ffffff;
-      --soft: #eef8f1;
-      --border: #d9e7dd;
-      --text: #111827;
-      --muted: #5b6b62;
-      --green: #16a34a;
-      --green-dark: #15803d;
-      --ok-bg: #dcfce7;
-      --ok-text: #166534;
-      --err-bg: #fee2e2;
-      --err-text: #991b1b;
+      --text: #162019;
+      --muted: #5c6b61;
+      --green: #1e7e34;
+      --green-dark: #155d26;
+      --green-soft: #e8f5eb;
+      --border: #dce5df;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --warn: #92400e;
+      --warn-soft: #fffbeb;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, Arial, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); }
-    .wrap { max-width: 900px; margin: 0 auto; padding: 14px 14px 64px; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 14px;
+      line-height: 1.45;
+    }
+
+    .app-wrap {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+        .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+    }
 
     .topbar {
-      position: sticky; top: 0; z-index: 20;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      background: #ffffff; border: 1px solid var(--border); border-radius: 14px;
-      padding: 10px 14px; box-shadow: 0 4px 14px rgba(22, 163, 74, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
     }
-    .brand-box { display: flex; align-items: center; gap: 10px; }
-    .brand-badge {
-      width: 36px; height: 36px; border-radius: 10px;
-      background: linear-gradient(135deg, #22c55e, #15803d);
-      color: #ffffff; font-weight: 900; font-size: 18px;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .brand-title { font-size: 16px; font-weight: 800; color: var(--green-dark); line-height: 1.1; }
-    .brand-sub { font-size: 11px; color: var(--muted); }
 
-    .social-links { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .social-chip {
-      text-decoration: none; font-size: 11px; font-weight: 700;
-      padding: 6px 9px; border-radius: 8px; background: var(--soft);
-      color: var(--green-dark); border: 1px solid var(--border);
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
-    .social-chip:hover { background: var(--green); color: #ffffff; border-color: var(--green); }
 
-    .menu-area { position: relative; display: flex; align-items: center; gap: 8px; }
-    .dots-btn {
-      width: 38px; height: 38px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--soft);
-      color: var(--text); font-size: 20px; font-weight: 800;
-      cursor: pointer; display: flex; align-items: center; justify-content: center;
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--green);
+      color: #fff;
+      font-weight: 800;
+      font-size: 20px;
+      display: grid;
+      place-items: center;
     }
-    .dots-menu {
-      position: absolute; right: 0; top: 46px; min-width: 190px;
-      background: #ffffff; border: 1px solid var(--border); border-radius: 12px;
-      box-shadow: 0 10px 25px rgba(17, 24, 39, 0.14); padding: 6px; z-index: 40;
-    }
-    .dots-item {
-      width: 100%; text-align: left; background: transparent; border: none;
-      padding: 10px 12px; border-radius: 8px; font-size: 13px; font-weight: 700;
-      color: var(--text); cursor: pointer; display: block;
-    }
-    .dots-item:hover { background: var(--soft); color: var(--green-dark); }
-        .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 16px; margin-top: 14px; box-shadow: 0 4px 14px rgba(17, 24, 39, 0.04);
-    }
-    .stat-card {
-      display: flex; align-items: center; gap: 14px;
-      background: #ffffff; border: 1px solid var(--border); border-radius: 16px;
-      padding: 14px 16px; margin-top: 12px; box-shadow: 0 4px 14px rgba(17, 24, 39, 0.04);
-    }
-    .stat-icon {
-      width: 48px; height: 48px; border-radius: 12px; background: var(--soft);
-      border-left: 4px solid var(--green); display: flex; align-items: center;
-      justify-content: center; font-size: 22px; flex-shrink: 0;
-    }
-    .stat-body {
-      flex: 1; background: var(--soft); border-radius: 12px; padding: 10px 14px;
-      border-left: 3px solid var(--green);
-    }
-    .stat-val { font-size: 20px; font-weight: 800; color: var(--green-dark); }
-    .stat-lbl { font-size: 13px; font-weight: 700; color: var(--text); margin-top: 2px; }
 
-    h2, h3 { margin: 0 0 8px; }
-    h2 { font-size: 18px; }
-    h3 { font-size: 15px; }
-    .sub { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
-    label { display: block; font-size: 13px; font-weight: 700; color: var(--green-dark); margin-top: 10px; margin-bottom: 4px; }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--green-soft);
+      color: var(--green-dark);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .menu-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    h2 {
+      font-size: 19px;
+      margin-bottom: 6px;
+    }
+
+    h3 {
+      font-size: 15px;
+      margin-bottom: 10px;
+    }
+
+    .hint {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--green-dark);
+    }
+
     input, select {
-      width: 100%; padding: 11px 12px; border: 1px solid var(--border);
-      border-radius: 10px; font-size: 14px; background: var(--soft); color: var(--text);
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      background: #f8faf9;
+      color: var(--text);
     }
-    .hint { font-size: 12px; color: var(--muted); margin-top: 5px; }
 
-    .nav-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
-    .nav-btn {
-      padding: 11px 8px; border-radius: 11px; border: 1px solid var(--border);
-      background: #ffffff; color: var(--text); font-weight: 700; font-size: 13px; cursor: pointer;
+    input:focus, select:focus {
+      outline: 2px solid rgba(30, 126, 52, 0.25);
+      border-color: var(--green);
+      background: #fff;
     }
-    .nav-btn.active { background: var(--green); color: #ffffff; border-color: var(--green); }
 
     .btn {
-      width: 100%; margin-top: 14px; padding: 12px 16px; border: none; border-radius: 11px;
-      background: var(--green); color: #ffffff; font-weight: 800; font-size: 14px; cursor: pointer;
+      width: 100%;
+      padding: 12px 14px;
+      border: none;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
     }
-    .btn:hover { background: var(--green-dark); }
+
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #fff;
+    }
+
     .btn-outline {
-      background: #ffffff; color: var(--green-dark); border: 1px solid var(--green);
-    }
-    .btn-sm { width: auto; margin-top: 0; padding: 6px 10px; font-size: 12px; border-radius: 8px; }
-
-    .qr-box {
-      margin-top: 14px; border: 1px solid var(--border); border-radius: 14px;
-      padding: 14px; background: var(--soft); text-align: center;
-    }
-    .qr-img {
-      width: 170px; height: 215px; object-fit: contain; background: #ffffff;
-      border: 1px solid var(--border); border-radius: 10px; padding: 8px;
-      margin: 8px auto; display: block;
-    }
-    .preview-img {
-      max-width: 180px; max-height: 180px; border-radius: 10px;
-      border: 1px solid var(--border); margin-top: 10px; display: none;
-    }
-    .charge-box {
-      margin-top: 12px; padding: 12px 14px; border-radius: 10px;
-      background: var(--soft); border: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: center; font-weight: 800;
-    }
-    .msg { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 13px; display: none; }
-    .msg.ok { display: block; background: var(--ok-bg); color: var(--ok-text); }
-    .msg.err { display: block; background: var(--err-bg); color: var(--err-text); }
-    .hidden { display: none !important; }
-
-    .table-wrap { overflow-x: auto; margin-top: 10px; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { border: 1px solid var(--border); padding: 8px; text-align: left; vertical-align: top; }
-    th { background: var(--soft); color: var(--green-dark); }
-    .ss-thumb {
-      width: 68px; height: 68px; object-fit: cover; border-radius: 8px;
-      border: 1px solid var(--border); cursor: pointer; display: block;
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
     }
 
-    .ss-modal {
-      position: fixed; inset: 0; z-index: 90;
-      background: rgba(0, 0, 0, 0.78);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 16px;
+    .btn-sm {
+      width: auto;
+      padding: 7px 12px;
+      font-size: 12px;
+      border-radius: 8px;
     }
-    .ss-modal-img {
-      max-width: 95vw; max-height: 80vh; border-radius: 12px;
-      background: #ffffff; border: 2px solid #ffffff; object-fit: contain;
+
+    .msg {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      display: none;
+    }
+
+    .msg.show {
+      display: block;
+    }
+
+    .msg.error {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .msg.ok {
+      background: var(--green-soft);
+      color: var(--green-dark);
+      border: 1px solid #bbf7d0;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .stat-val {
+      font-size: 16px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--green);
+      color: #fff;
+      border-color: var(--green);
+    }
+
+    .record-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      margin-bottom: 10px;
+      background: #fcfdfd;
+      font-size: 13px;
+    }
+
+    .record-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .badge.pending {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .badge.done {
+      background: var(--green-soft);
+      color: var(--green-dark);
+    }
+
+    .hidden {
+      display: none !important;
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="topbar">
-      <div class="brand-box">
-        <div class="brand-badge">P</div>
+  <div class="app-wrap">
+    <div class="card topbar">
+      <div class="brand">
+        <div class="brand-logo">P</div>
         <div>
           <div class="brand-title">PRIME GROWTH</div>
           <div class="brand-sub">Simple SMM Panel</div>
         </div>
       </div>
-
-      <div class="social-links">
-        <a href="https://www.instagram.com/channel/AbZodKA5-0micmpu/" target="_blank" rel="noopener noreferrer" class="social-chip">Insta Channel</a>
-        <a href="https://www.instagram.com/gazelle.6737490?fqnt=dGFsbTk1MGo3dWZv" target="_blank" rel="noopener noreferrer" class="social-chip">Insta ID</a>
+      <div class="top-actions">
+        <a class="pill-btn" href="https://instagram.com" target="_blank" rel="noopener">Insta Channel</a>
+        <a class="pill-btn" href="https://instagram.com" target="_blank" rel="noopener">Insta ID</a>
+        <button type="button" class="menu-btn" id="menuBtn" title="Menu">⋮</button>
       </div>
+    </div>
 
-      <div class="menu-area">
-        <button type="button" class="dots-btn" onclick="toggleDotsMenu(event)" title="Menu">⋮</button>
-        <div id="dotsMenu" class="dots-menu hidden">
-          <button type="button" class="dots-item" onclick="openPanelFromMenu('panel938933')">Extra Panel</button>
-          <button type="button" class="dots-item" onclick="openPanelFromMenu('admin572732')">Admin Panel</button>
-          <button type="button" class="dots-item" id="menuLogoutBtn" onclick="logoutCustomer()">Logout</button>
+    <div class="card hidden" id="menuCard">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span style="font-size:13px; font-weight:700;">Panel Options</span>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-outline btn-sm" id="openExtraBtn">Extra Panel</button>
+          <button type="button" class="btn btn-outline btn-sm hidden" id="logoutBtn">Logout</button>
         </div>
       </div>
     </div>
 
-    <div id="loginCard" class="card">
+    <!-- Customer Login Card -->
+    <div class="card" id="loginCard">
       <h2>Customer Login</h2>
-      <p class="sub">Apna 10-digit mobile number aur 4-character password daalein. Ek number se ek hi ID khulegi.</p>
-      <form id="authForm">
-        <label>Mobile Number</label>
-        <input type="tel" id="loginPhone" placeholder="10 digit mobile number" maxlength="15" required />
+      <p class="hint">Apna 10-digit mobile number aur 4-character password daalein. Ek number se ek hi ID khulegi.</p>
 
-        <label>4-Word / 4-Digit Password</label>
-        <input type="password" id="loginPass" placeholder="Exact 4 characters" minlength="4" maxlength="4" required />
+      <div class="field">
+        <label for="loginPhone">Mobile Number</label>
+        <input type="tel" id="loginPhone" maxlength="10" placeholder="10-digit mobile number" inputmode="numeric" />
+      </div>
 
-        <button type="submit" class="btn">Login / Open Account</button>
-      </form>
-      <div id="authMsg" class="msg"></div>
+      <div class="field">
+        <label for="loginPass">4-Word / 4-Digit Password</label>
+        <input type="password" id="loginPass" maxlength="4" placeholder="4-character password" />
+      </div>
+
+      <button type="button" class="btn btn-green" id="loginBtn">Login / Open Account</button>
+      <div class="msg" id="loginMsg"></div>
     </div>
 
-    <div id="appArea" class="hidden">
-      <div class="stat-card">
-        <div class="stat-icon">👤</div>
-        <div class="stat-body">
-          <div class="stat-val" id="welcomeUserText">User</div>
-          <div class="stat-lbl">Welcome To Prime Growth (<span id="activePhoneText"></span>)</div>
+    <!-- Main Customer Panel -->
+    <div class="card hidden" id="dashCard">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div>
+          <h2 id="userGreeting" style="margin-bottom:2px;">Welcome</h2>
+          <div class="brand-sub" id="userPhoneLabel"></div>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="refreshBtn">Refresh</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Balance</div>
+          <div class="stat-val" id="statBalance">₹0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Orders</div>
+          <div class="stat-val" id="statOrders">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Spent</div>
+          <div class="stat-val" id="statSpent">₹0</div>
         </div>
       </div>
 
-      <div class="stat-card">
-        <div class="stat-icon">💳</div>
-        <div class="stat-body">
-          <div class="stat-val" id="userSpentText">₹0</div>
-          <div class="stat-lbl">Total Spent (Aapki ID)</div>
-        </div>
-      </div>
-
-      <div class="stat-card">
-        <div class="stat-icon">📦</div>
-        <div class="stat-body">
-          <div class="stat-val" id="userOrdersCountText">0</div>
-          <div class="stat-lbl">Total Orders (Aapki ID)</div>
-        </div>
-      </div>
-
-      <div class="stat-card">
-        <div class="stat-icon">💰</div>
-        <div class="stat-body">
-          <div class="stat-val" id="userBalanceText">₹0</div>
-          <div class="stat-lbl">Total Balance (Aapki ID)</div>
-        </div>
-      </div>
-
-      <div class="nav-row">
-        <button type="button" class="nav-btn active" id="btnTabOrder" onclick="switchSection('order')">New Order</button>
-        <button type="button" class="nav-btn" id="btnTabAddPay" onclick="switchSection('addpay')">Add Payment</button>
-        <button type="button" class="nav-btn" id="btnTabHistory" onclick="switchSection('history')">My History</button>
-      </div>
-
-      <div id="orderSection" class="card">
-        <h2>New Order</h2>
-        <p class="sub">Apne wallet balance se order lagayein.</p>
-        <form id="orderForm">
-          <label>Category</label>
-          <select id="platform" onchange="syncServices()" required>
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tabOrderBtn">New Order</button>
+        <button type="button" class="tab-btn" id="tabTopupBtn">Add Funds</button>
+          </div>
+                <div id="orderSection">
+        <div class="field">
+          <label for="orderPlatform">Platform</label>
+          <select id="orderPlatform">
             <option value="Instagram">Instagram</option>
             <option value="YouTube">YouTube</option>
+            <option value="Telegram">Telegram</option>
           </select>
+        </div>
 
-          <label>Services</label>
-          <select id="service" onchange="calcCharge()" required></select>
+        <div class="field">
+          <label for="orderService">Service</label>
+          <select id="orderService">
+            <option value="Followers" data-rate="80">Followers (₹80 / 1000)</option>
+            <option value="Likes" data-rate="25">Likes (₹25 / 1000)</option>
+            <option value="Views" data-rate="15">Views (₹15 / 1000)</option>
+          </select>
+        </div>
 
-          <label>Link</label>
-          <input type="url" id="targetLink" placeholder="https://..." required />
+        <div class="field">
+          <label for="orderLink">Profile / Post Link</label>
+          <input type="url" id="orderLink" placeholder="https://instagram.com/..." />
+        </div>
 
-          <label>Quantity</label>
-          <input type="number" id="qtyInput" min="1" step="1" oninput="calcCharge()" onchange="calcCharge()" required />
-          <div id="serviceHint" class="hint"></div>
+        <div class="field">
+          <label for="orderQty">Quantity</label>
+          <input type="number" id="orderQty" min="10" step="10" value="100" />
+        </div>
 
-          <div class="charge-box">
-            <span>Charge</span>
-            <span id="chargeText">₹0</span>
-          </div>
-
-          <button type="submit" class="btn">New Order</button>
-        </form>
-        <div id="orderMsg" class="msg"></div>
+        <p class="hint" id="orderPricePreview">Estimated Price: ₹8</p>
+        <button type="button" class="btn btn-green" id="placeOrderBtn">Place Order</button>
+        <div class="msg" id="orderMsg"></div>
       </div>
 
-      <div id="addPaySection" class="card hidden">
-        <h2>Add Payment</h2>
-        <p class="sub">QR scan karke payment karein aur <strong>Only Screenshot</strong> upload karein.</p>
-
-        <form id="payStepForm">
-          <label>Amount (₹)</label>
-          <input type="number" id="payAmount" min="1" step="1" value="100" required />
-          <button type="submit" class="btn">Show QR Code</button>
-        </form>
-        <div id="payStep1Msg" class="msg"></div>
-
-        <div id="qrPanel" class="qr-box hidden">
-          <h3>Scan QR & Pay</h3>
-          <img src="./qr.jpg" alt="QR Code" class="qr-img" onerror="onQrError(this)" />
-          <div id="qrErrText" class="hint hidden" style="color:#991b1b;">qr.jpg file repo mein upload karein.</div>
-          <div class="sub">Amount: <strong id="qrAmtLabel">₹0</strong> | Mode: <strong>Only Screenshot</strong></div>
-
-          <label>Payment Screenshot</label>
-          <input type="file" id="paySsInput" accept="image/*" onchange="onPickScreenshot(this)" required />
-          <img id="paySsPreview" class="preview-img" alt="Preview" />
-
-          <button type="button" class="btn" onclick="submitPaymentProof()">Submit Payment (Pending)</button>
-          <div id="payFinalMsg" class="msg"></div>
+      <div id="topupSection" class="hidden">
+        <div class="field">
+          <label for="topupAmount">Amount (₹)</label>
+          <input type="number" id="topupAmount" min="10" placeholder="Enter amount" />
         </div>
+
+        <div class="field">
+          <label for="topupUtr">UPI UTR / Ref Number</label>
+          <input type="text" id="topupUtr" placeholder="12-digit UTR number" />
+        </div>
+
+        <button type="button" class="btn btn-green" id="submitTopupBtn">Submit Top-Up Request</button>
+        <div class="msg" id="topupMsg"></div>
       </div>
-            <div id="historySection" class="card hidden">
-        <h2>My History</h2>
-        <p class="sub">Sirf aapki ID ke orders aur payments yahan dikhenge.</p>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Details</th>
-                <th>Qty</th>
-                <th>Amount</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody id="myHistoryBody"></tbody>
-          </table>
-        </div>
+
+      <div style="margin-top:18px;">
+        <h3>Recent Activity</h3>
+        <div id="recordsList"><p class="hint">Koi record nahi mila.</p></div>
       </div>
     </div>
 
-    <div id="adminSection" class="card hidden">
-      <h2>Admin Panel</h2>
-      <p class="sub">Sabhi users ki history, payment screenshots, top-up approval aur order completion.</p>
-
-      <div id="adminPinBox">
-        <label>Enter Password</label>
-        <input type="password" id="adminPinInput" placeholder="Enter password" maxlength="10" />
-        <button type="button" class="btn" onclick="unlockAdminPanel()">Unlock Admin Panel</button>
-        <button type="button" class="btn btn-outline" onclick="backToMainView()">Back</button>
-        <div id="adminPinMsg" class="msg"></div>
+    <!-- Extra Panel -->
+    <div class="card hidden" id="extraCard">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin-bottom:0;">Extra Panel</h3>
+        <button type="button" class="btn btn-outline btn-sm" id="closeExtraBtn">Close</button>
       </div>
 
-      <div id="adminBodyArea" class="hidden">
-        <button type="button" class="btn btn-sm" onclick="syncAndRenderAdmin()">Refresh</button>
-        <button type="button" class="btn btn-outline btn-sm" onclick="lockAdminPanel()">Lock</button>
-        <button type="button" class="btn btn-outline btn-sm" onclick="backToMainView()">Back</button>
-        <div id="adminStatusMsg" class="msg"></div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>User Phone</th>
-                <th>Type & Service</th>
-                <th>Link / Info</th>
-                <th>Qty</th>
-                <th>Amount</th>
-                <th>UTR</th>
-                <th>Screenshot</th>
-                <th>Status</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody id="adminRecordsBody"></tbody>
-          </table>
+      <div id="extraLoginBox">
+        <div class="field">
+          <label for="extraCodeInput">Access Code</label>
+          <input type="password" id="extraCodeInput" placeholder="Enter access code" />
         </div>
-      </div>
-    </div>
-
-    <div id="panel938933Section" class="card hidden">
-      <h2>Extra Panel</h2>
-      <p class="sub">3-dots menu se khulne wala extra panel.</p>
-
-      <div id="pin938Box">
-        <label>Enter Password</label>
-        <input type="password" id="pin938Input" placeholder="Enter password" maxlength="10" />
-        <button type="button" class="btn" onclick="unlockPanel938()">Open Panel</button>
-        <button type="button" class="btn btn-outline" onclick="backToMainView()">Back</button>
-        <div id="pin938Msg" class="msg"></div>
+        <button type="button" class="btn btn-green" id="extraUnlockBtn">Unlock</button>
+        <div class="msg" id="extraMsg"></div>
       </div>
 
-      <div id="panel938Content" class="hidden">
-        <p class="sub">Yahan se kisi bhi user ke account mein direct balance add kar sakte hain.</p>
-        <label>Target User Phone</label>
-        <input type="tel" id="quickAddPhone" placeholder="e.g. 9876543210" />
-        <label>Add Balance (₹)</label>
-        <input type="number" id="quickAddAmt" min="1" step="1" placeholder="100" />
-        <button type="button" class="btn" onclick="applyQuickBalance938()">Add Balance to User</button>
-        <button type="button" class="btn btn-outline" onclick="backToMainView()">Back</button>
-        <div id="panel938Msg" class="msg"></div>
+      <div id="extraBodyBox" class="hidden">
+        <div class="field">
+          <label for="adminPhone">User Mobile Number</label>
+          <input type="tel" id="adminPhone" maxlength="10" placeholder="10-digit number" />
+        </div>
+        <div class="field">
+          <label for="adminAddBal">Add Balance (₹)</label>
+          <input type="number" id="adminAddBal" placeholder="Amount to add" />
+        </div>
+        <button type="button" class="btn btn-green" id="adminAddBalBtn">Add Balance</button>
+        <div class="msg" id="adminMsg"></div>
       </div>
     </div>
   </div>
+    <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby02aoVzOM3w1NlzMymO6zzVIItEEb9cx8rr3JhKE09QFUAEPLOfZXiZbwAovQxgZQ/exec"
+    const EXTRA_PASSCODE = "938933";
 
-  <div id="ssModal" class="ss-modal hidden" onclick="closeSsModal()">
-    <img id="ssModalImg" class="ss-modal-img" alt="Full Screenshot" onclick="event.stopPropagation()" />
-    <button type="button" class="btn btn-sm" style="margin-top:12px;" onclick="closeSsModal()">Close Preview</button>
-  </div>
-
-  <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw5Y5_pWM-uVcgQLgP80YwZaXW-wWYdN1P6nbIwUSOIAas-PBejqilo_o-fTKZ7ncQ5/exec";
-    const ADMIN_PIN = "572732";
-    const PANEL_938_PIN = "938933";
-
-    const PRICING = {
-      Instagram: {
-        Views:         { rate: 1,   per: 2500, min: 9001, label: "₹1 / 2.5k views (Min: 9k se zyada)" },
-        "Story Views": { rate: 120, per: 1000, min: 200,  label: "₹120 / 1k story views (Min: 200)" },
-        Likes:         { rate: 30,  per: 1000, min: 501,  label: "₹30 / 1k likes (Min: 500 se zyada)" },
-        Comments:      { rate: 120, per: 1000, min: 101,  label: "₹120 / 1k comments (Min: 100 se upar)" },
-        Followers:     { rate: 150, per: 1000, min: 1,    label: "₹150 / 1k followers" }
-      },
-      YouTube: {
-        Views:       { rate: 80,  per: 1000, min: 500, label: "₹80 / 1k views (Min: 500)" },
-        Subscribers: { rate: 250, per: 1000, min: 100, label: "₹250 / 1k subscribers (Min: 100)" },
-        Likes:       { rate: 40,  per: 1000, min: 200, label: "₹40 / 1k likes (Min: 200)" }
-      }
+    let state = {
+      users: [],
+      records: [],
+      currentUser: null
     };
 
-    let currentUser = null;
-    let pendingAmount = 0;
-    let pickedSsBase64 = "";
-    let adminUnlocked = false;
-    let panel938Unlocked = false;
-    let ssStore = {};
-        function normPhone(p) {
-      const d = String(p || "").replace(/\D/g, "");
-      return d.length > 10 ? d.slice(-10) : d;
+    function cleanPhone(val) {
+      return String(val || "").replace(/\D/g, "").slice(-10);
     }
 
-    function showAlert(id, text, ok) {
-      const el = document.getElementById(id);
+    function showMsg(el, text, type) {
       if (!el) return;
       el.textContent = text;
-      el.className = "msg " + (ok ? "ok" : "err");
-      el.style.display = "block";
+      el.className = "msg show " + (type || "ok");
     }
 
-    function getRecordsList() {
-      try { return JSON.parse(localStorage.getItem("pg_records_v1") || "[]"); }
-      catch (_) { return []; }
-    }
-
-    function saveRecordsList(list) {
-      try { localStorage.setItem("pg_records_v1", JSON.stringify(list)); }
-      catch (_) {}
-    }
-
-    function getUsersCache() {
-      try { return JSON.parse(localStorage.getItem("pg_users_cache_v1") || "[]"); }
-      catch (_) { return []; }
-    }
-
-    function saveUsersCache(list) {
-      try { localStorage.setItem("pg_users_cache_v1", JSON.stringify(list)); }
-      catch (_) {}
-    }
-
-    function saveSession(user) {
-      try {
-        if (user) localStorage.setItem("pg_session_v1", JSON.stringify(user));
-        else localStorage.removeItem("pg_session_v1");
-      } catch (_) {}
-    }
-
-    function loadSession() {
-      try { return JSON.parse(localStorage.getItem("pg_session_v1") || "null"); }
-      catch (_) { return null; }
-    }
-
-    async function postToSheet(payload) {
-      const clean = Object.assign({}, payload);
-      if (clean.phone) clean.phone = normPhone(clean.phone);
-      const res = await fetch(SCRIPT_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(clean)
-      });
-      try {
-        return await res.json();
-      } catch (_) {
-        return { ok: true };
-      }
-    }
-
-    function normalizeSheetRow(row, localMap) {
-      const id = String(row.id || "");
-      const phone = normPhone(row.phone);
-      const rawType = String(row.type || "").toLowerCase();
-      const type = rawType.includes("top") ? "topup" : "order";
-      const existing = localMap[id] || {};
-      let screenshot = existing.screenshot || "";
-      if (!screenshot && row.screenshot && String(row.screenshot).startsWith("data:image")) {
-        screenshot = String(row.screenshot);
-      } else if (!screenshot && row.screenshot) {
-        screenshot = String(row.screenshot);
-      }
-      return {
-        id: id,
-        phone: phone,
-        type: type,
-        platform: String(row.platform || row.plateform || existing.platform || "Instagram"),
-        service: String(row.service || existing.service || ""),
-        link: String(row.link || existing.link || ""),
-        qty: parseInt(row.qty, 10) || parseInt(existing.qty, 10) || 0,
-        amount: parseInt(row.amount, 10) || parseInt(existing.amount, 10) || 0,
-        utr: String(row.utr || existing.utr || "-"),
-        screenshot: screenshot,
-        status: String(row.status || existing.status || "Pending")
-      };
+    function hideMsg(el) {
+      if (!el) return;
+      el.className = "msg";
+      el.textContent = "";
     }
 
     async function fetchSheetState() {
-      const localList = getRecordsList();
-      const localMap = {};
-      localList.forEach(function (item) {
-        if (item && item.id) localMap[String(item.id)] = item;
-      });
-
-      if (!SCRIPT_URL || SCRIPT_URL.includes("...")) {
-        return { users: getUsersCache(), records: localList };
-      }
-
       try {
-        const res = await fetch(SCRIPT_URL + "?t=" + Date.now());
+        const res = await fetch(SCRIPT_URL + "?t=" + Date.now(), { cache: "no-store" });
         const data = await res.json();
-        const users = Array.isArray(data.users)
-          ? data.users.map(function (u) {
-              return {
-                phone: normPhone(u.phone),
-                name: String(u.name || ""),
-                password: String(u.password || ""),
-                balance: Math.max(0, parseInt(u.balance, 10) || 0),
-                orders: Math.max(0, parseInt(u.orders, 10) || 0),
-                spent: Math.max(0, parseInt(u.spent, 10) || 0)
-              };
-            }).filter(function (u) { return u.phone.length >= 10; })
-          : getUsersCache();
-        saveUsersCache(users);
-
-        if (!Array.isArray(data.records)) {
-          return { users: users, records: localList };
+        if (data && data.ok) {
+          state.users = Array.isArray(data.users) ? data.users : [];
+          state.records = Array.isArray(data.records) ? data.records : [];
+          return true;
         }
-
-        const sheetRows = data.records
-          .filter(function (r) { return r && r.id; })
-          .map(function (r) { return normalizeSheetRow(r, localMap); });
-
-        const sheetIds = new Set(sheetRows.map(function (r) { return String(r.id); }));
-        const pendingLocal = localList.filter(function (r) {
-          return r && r.id && !sheetIds.has(String(r.id));
-        });
-
-        const merged = sheetRows.concat(pendingLocal);
-        saveRecordsList(merged);
-        return { users: users, records: merged };
-      } catch (_) {
-        return { users: getUsersCache(), records: localList };
+        return false;
+      } catch (err) {
+        return false;
       }
     }
 
-    function findSheetUser(phone, usersList) {
-      const p = normPhone(phone);
-      const list = Array.isArray(usersList) ? usersList : getUsersCache();
-      return list.find(function (u) { return normPhone(u.phone) === p; }) || null;
+    async function postToSheet(payload) {
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        await new Promise(function (r) { setTimeout(r, 900); });
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, error: "Network error" };
+      }
     }
 
-    function toggleDotsMenu(ev) {
-      if (ev) ev.stopPropagation();
-      document.getElementById("dotsMenu").classList.toggle("hidden");
-    }
+    async function handleLoginOrRegister() {
+      const loginMsg = document.getElementById("loginMsg");
+      const loginBtn = document.getElementById("loginBtn");
+      hideMsg(loginMsg);
 
-    document.addEventListener("click", function () {
-      const m = document.getElementById("dotsMenu");
-      if (m && !m.classList.contains("hidden")) m.classList.add("hidden");
-    });
+      const phone = cleanPhone(document.getElementById("loginPhone").value);
+      const pass = String(document.getElementById("loginPass").value || "").trim();
 
-    function hideAllMainCards() {
-      document.getElementById("loginCard").classList.add("hidden");
-      document.getElementById("appArea").classList.add("hidden");
-      document.getElementById("adminSection").classList.add("hidden");
-      document.getElementById("panel938933Section").classList.add("hidden");
-    }
+      if (phone.length !== 10) {
+        showMsg(loginMsg, "Sahi 10-digit mobile number daalein.", "error");
+        return;
+      }
+      if (pass.length !== 4) {
+        showMsg(loginMsg, "Password bilkul 4 character ka hona chahiye.", "error");
+        return;
+      }
 
-    async function openPanelFromMenu(panelKey) {
-      document.getElementById("dotsMenu").classList.add("hidden");
-      hideAllMainCards();
+      loginBtn.disabled = true;
+      loginBtn.textContent = "Checking...";
+
       await fetchSheetState();
-      if (panelKey === "admin572732") {
-        document.getElementById("adminSection").classList.remove("hidden");
-        if (adminUnlocked) renderAdminRecords();
-      } else if (panelKey === "panel938933") {
-        document.getElementById("panel938933Section").classList.remove("hidden");
-      }
-    }
-
-    async function backToMainView() {
-      hideAllMainCards();
-      if (currentUser) {
-        document.getElementById("appArea").classList.remove("hidden");
-        await fetchSheetState();
-        refreshUserDashboard();
-      } else {
-        document.getElementById("loginCard").classList.remove("hidden");
-      }
-    }
-
-    document.getElementById("authForm").addEventListener("submit", async function (e) {
-      e.preventDefault();
-      const phone = normPhone(document.getElementById("loginPhone").value);
-      const pass = document.getElementById("loginPass").value;
-
-      if (phone.length < 10 || pass.length !== 4) {
-        showAlert("authMsg", "10-digit number aur exact 4-character password daalna zaroori hai.", false);
-        return;
-      }
-
-      const state = await fetchSheetState();
-      const existingUser = findSheetUser(phone, state.users);
-
-      if (existingUser) {
-        if (String(existingUser.password) !== pass) {
-          showAlert("authMsg", "Galat password! Is number ki ID ke liye sahi 4-character password daalein.", false);
-          return;
-        }
-      } else {
-        const regRes = await postToSheet({
-          action: "register",
-          phone: phone,
-          name: "User " + phone,
-          password: pass,
-          balance: 0,
-          orders: 0,
-          spent: 0
-        });
-        if (regRes && regRes.ok === false) {
-          showAlert("authMsg", regRes.error || "Registration mein dikkat aayi.", false);
-          return;
-        }
-        const updated = getUsersCache();
-        if (!findSheetUser(phone, updated)) {
-          updated.push({ phone: phone, name: "User " + phone, password: pass, balance: 0, orders: 0, spent: 0 });
-          saveUsersCache(updated);
-        }
-      }
-
-      currentUser = { phone: phone, password: pass };
-      saveSession(currentUser);
-      document.getElementById("loginPhone").value = phone;
-      document.getElementById("loginPass").value = "";
-      hideAllMainCards();
-      document.getElementById("appArea").classList.remove("hidden");
-      syncServices();
-      refreshUserDashboard();
-      switchSection("order");
-      await fetchSheetState();
-      refreshUserDashboard();
-    });
-
-    function logoutCustomer() {
-      currentUser = null;
-      saveSession(null);
-      document.getElementById("loginPhone").value = "";
-      document.getElementById("loginPass").value = "";
-      hideAllMainCards();
-      document.getElementById("loginCard").classList.remove("hidden");
-    }
-
-    function refreshUserDashboard() {
-      if (!currentUser) return;
-      const phone = normPhone(currentUser.phone);
-      const uRow = findSheetUser(phone, getUsersCache());
-      const mine = getRecordsList().filter(function (r) { return normPhone(r.phone) === phone; });
-      const ordersOnly = mine.filter(function (r) { return r.type === "order"; });
-
-      const sheetSpent = uRow ? (parseInt(uRow.spent, 10) || 0) : 0;
-      const calcSpent = ordersOnly.reduce(function (sum, item) {
-        return sum + (parseInt(item.amount, 10) || 0);
-      }, 0);
-      const spent = uRow ? Math.max(sheetSpent, calcSpent) : calcSpent;
-      const orderCount = uRow ? Math.max(parseInt(uRow.orders, 10) || 0, ordersOnly.length) : ordersOnly.length;
-      const bal = uRow ? (parseInt(uRow.balance, 10) || 0) : 0;
-
-      document.getElementById("welcomeUserText").textContent = (uRow && uRow.name) ? uRow.name : ("User " + phone);
-      document.getElementById("activePhoneText").textContent = phone;
-      document.getElementById("userSpentText").textContent = "₹" + spent;
-      document.getElementById("userOrdersCountText").textContent = String(orderCount);
-      document.getElementById("userBalanceText").textContent = "₹" + bal;
-
-      renderMyHistory(mine);
-    }
-
-    function switchSection(sec) {
-      document.getElementById("orderSection").classList.toggle("hidden", sec !== "order");
-      document.getElementById("addPaySection").classList.toggle("hidden", sec !== "addpay");
-      document.getElementById("historySection").classList.toggle("hidden", sec !== "history");
-
-      document.getElementById("btnTabOrder").classList.toggle("active", sec === "order");
-      document.getElementById("btnTabAddPay").classList.toggle("active", sec === "addpay");
-      document.getElementById("btnTabHistory").classList.toggle("active", sec === "history");
-    }
-
-    function syncServices() {
-      const platform = document.getElementById("platform").value;
-      const sel = document.getElementById("service");
-      const keys = Object.keys(PRICING[platform]);
-      sel.innerHTML = keys.map(function (k) { return '<option value="' + k + '">' + k + '</option>'; }).join("");
-      const first = PRICING[platform][keys[0]];
-      document.getElementById("qtyInput").value = first.min > 1 ? first.min : 1000;
-      calcCharge();
-    }
-
-    function calcCharge() {
-      const platform = document.getElementById("platform").value;
-      const service = document.getElementById("service").value;
-      const rule = PRICING[platform][service];
-      const qty = parseInt(document.getElementById("qtyInput").value, 10) || 0;
-      document.getElementById("serviceHint").textContent = rule.label;
-
-      let amt = 0;
-      if (qty >= rule.min && qty > 0) {
-        amt = Math.ceil((qty / rule.per) * rule.rate);
-      }
-      document.getElementById("chargeText").textContent = "₹" + amt;
-      return { rule: rule, qty: qty, amt: amt };
-    }
-
-    document.getElementById("orderForm").addEventListener("submit", async function (e) {
-      e.preventDefault();
-      if (!currentUser) return;
-      const phone = normPhone(currentUser.phone);
-      const calc = calcCharge();
-      const rule = calc.rule;
-      const qty = calc.qty;
-      const amt = calc.amt;
-      const platform = document.getElementById("platform").value;
-      const service = document.getElementById("service").value;
-      const link = document.getElementById("targetLink").value.trim();
-
-      if (qty < rule.min || amt <= 0) {
-        showAlert("orderMsg", "Minimum quantity " + rule.min + " honi chahiye.", false);
-        return;
-      }
-
-      const latestState = await fetchSheetState();
-      const uRow = findSheetUser(phone, latestState.users);
-      const bal = uRow ? (parseInt(uRow.balance, 10) || 0) : 0;
-
-      if (bal < amt) {
-        showAlert("orderMsg", "Balance kam hai (Available: ₹" + bal + ", Needed: ₹" + amt + "). Add Payment se balance add karein.", false);
-        return;
-      }
-
-      const nextBal = bal - amt;
-      const nextOrders = (uRow ? (parseInt(uRow.orders, 10) || 0) : 0) + 1;
-      const nextSpent = (uRow ? (parseInt(uRow.spent, 10) || 0) : 0) + amt;
-
-      const usersCache = getUsersCache();
-      const idx = usersCache.findIndex(function (u) { return normPhone(u.phone) === phone; });
-      if (idx >= 0) {
-        usersCache[idx].balance = nextBal;
-        usersCache[idx].orders = nextOrders;
-        usersCache[idx].spent = nextSpent;
-      } else {
-        usersCache.push({
-          phone: phone,
-          name: "User " + phone,
-          password: currentUser.password || "",
-          balance: nextBal,
-          orders: nextOrders,
-          spent: nextSpent
-        });
-      }
-      saveUsersCache(usersCache);
-
-      const newOrdId = "ORD" + Date.now().toString().slice(-6);
-      const list = getRecordsList();
-      list.push({
-        id: newOrdId,
-        phone: phone,
-        type: "order",
-        platform: platform,
-        service: service,
-        link: link,
-        qty: qty,
-        amount: amt,
-        utr: "-",
-        screenshot: "",
-        status: "Processing"
+      const existing = state.users.find(function (u) {
+        return cleanPhone(u.phone) === phone;
       });
-      saveRecordsList(list);
+
+      if (existing) {
+        if (String(existing.password || "").trim() === pass) {
+          state.currentUser = existing;
+          loginBtn.disabled = false;
+          loginBtn.textContent = "Login / Open Account";
+          openDashboard();
+          return;
+        } else {
+          loginBtn.disabled = false;
+          loginBtn.textContent = "Login / Open Account";
+          showMsg(loginMsg, "Galat password! Is number ke liye sahi 4-character password daalein.", "error");
+          return;
+        }
+      }
+
+      const newUser = {
+        action: "register",
+        phone: phone,
+        name: "User " + phone,
+        password: pass,
+        balance: 0
+      };
+
+      await postToSheet(newUser);
+      await fetchSheetState();
+
+      const created = state.users.find(function (u) {
+        return cleanPhone(u.phone) === phone;
+      });
+
+      state.currentUser = created || {
+        phone: phone,
+        name: "User " + phone,
+        password: pass,
+        balance: 0,
+        orders: 0,
+        spent: 0
+      };
+
+      loginBtn.disabled = false;
+      loginBtn.textContent = "Login / Open Account";
+      openDashboard();
+    }
+          function openDashboard() {
+      if (!state.currentUser) return;
+      const phone = cleanPhone(state.currentUser.phone);
+      const freshUser = state.users.find(function (u) {
+        return cleanPhone(u.phone) === phone;
+      });
+      if (freshUser) {
+        state.currentUser = freshUser;
+      }
+
+      document.getElementById("loginCard").classList.add("hidden");
+      document.getElementById("extraCard").classList.add("hidden");
+      document.getElementById("dashCard").classList.remove("hidden");
+      document.getElementById("logoutBtn").classList.remove("hidden");
+
+      document.getElementById("userGreeting").textContent = "Welcome, " + (state.currentUser.name || ("User " + phone));
+      document.getElementById("userPhoneLabel").textContent = "Number: " + phone;
+      document.getElementById("statBalance").textContent = "₹" + Number(state.currentUser.balance || 0);
+      document.getElementById("statOrders").textContent = Number(state.currentUser.orders || 0);
+      document.getElementById("statSpent").textContent = "₹" + Number(state.currentUser.spent || 0);
+
+      renderRecords(phone);
+    }
+
+    function renderRecords(phone) {
+      const listEl = document.getElementById("recordsList");
+      const userRecs = state.records.filter(function (r) {
+        return cleanPhone(r.phone) === phone;
+      }).reverse();
+
+      if (!userRecs.length) {
+        listEl.innerHTML = '<p class="hint">Abhi koi order ya top-up record nahi hai.</p>';
+        return;
+      }
+
+      listEl.innerHTML = userRecs.map(function (r) {
+        const isDone = String(r.status || "").toLowerCase() === "done";
+        return (
+          '<div class="record-item">' +
+            '<div class="record-top">' +
+              '<span>' + (r.type || "Order") + ' • ₹' + Number(r.amount || 0) + '</span>' +
+              '<span class="badge ' + (isDone ? "done" : "pending") + '">' + (r.status || "Pending") + '</span>' +
+            '</div>' +
+            '<div class="brand-sub">' + (r.platform || "") + (r.service ? " - " + r.service : "") + '</div>' +
+          '</div>'
+        );
+      }).join("");
+    }
+
+    function updatePricePreview() {
+      const sel = document.getElementById("orderService");
+      const rate = Number(sel.options[sel.selectedIndex].getAttribute("data-rate") || 0);
+      const qty = Math.max(0, Number(document.getElementById("orderQty").value || 0));
+      const est = Math.ceil((qty / 1000) * rate);
+      document.getElementById("orderPricePreview").textContent = "Estimated Price: ₹" + est;
+      return est;
+    }
+
+    async function handlePlaceOrder() {
+      const orderMsg = document.getElementById("orderMsg");
+      hideMsg(orderMsg);
+      if (!state.currentUser) return;
+
+      const phone = cleanPhone(state.currentUser.phone);
+      const platform = document.getElementById("orderPlatform").value;
+      const service = document.getElementById("orderService").value;
+      const link = document.getElementById("orderLink").value.trim();
+      const qty = Number(document.getElementById("orderQty").value || 0);
+      const amount = updatePricePreview();
+
+      if (!link) {
+        showMsg(orderMsg, "Link daalna zaroori hai.", "error");
+        return;
+      }
+      if (qty < 10 || amount <= 0) {
+        showMsg(orderMsg, "Sahi quantity daalein.", "error");
+        return;
+      }
+      if (Number(state.currentUser.balance || 0) < amount) {
+        showMsg(orderMsg, "Balance kam hai. Pehle Add Funds karein.", "error");
+        return;
+      }
 
       await postToSheet({
-        action: "placeOrder",
-        id: newOrdId,
+        id: "ORD" + Date.now(),
         phone: phone,
         type: "Order",
-        plateform: platform,
         platform: platform,
         service: service,
         link: link,
         qty: qty,
-        amount: amt,
+        amount: amount,
         utr: "-",
-        screenshot: "No",
-        status: "Processing",
-        balance: nextBal,
-        orders: nextOrders,
-        spent: nextSpent
-      });
-
-      document.getElementById("targetLink").value = "";
-      showAlert("orderMsg", "Order " + newOrdId + " (₹" + amt + ") lag gaya!", true);
-      refreshUserDashboard();
-      if (adminUnlocked) renderAdminRecords();
-    });
-
-    function onQrError(img) {
-      img.style.display = "none";
-      document.getElementById("qrErrText").classList.remove("hidden");
-    }
-
-    document.getElementById("payStepForm").addEventListener("submit", function (e) {
-      e.preventDefault();
-      const amt = parseInt(document.getElementById("payAmount").value, 10) || 0;
-      if (amt < 1) {
-        showAlert("payStep1Msg", "Kam se kam ₹1 amount daalein.", false);
-        return;
-      }
-      pendingAmount = amt;
-      pickedSsBase64 = "";
-      document.getElementById("paySsInput").value = "";
-      document.getElementById("paySsPreview").style.display = "none";
-      document.getElementById("qrAmtLabel").textContent = "₹" + amt;
-      document.getElementById("qrPanel").classList.remove("hidden");
-      showAlert("payStep1Msg", "QR dikh gaya hai. Payment karke screenshot upload karein.", true);
-    });
-        function onPickScreenshot(input) {
-      const file = input.files && input.files[0];
-      if (!file) { pickedSsBase64 = ""; return; }
-      const reader = new FileReader();
-      reader.onload = function (ev) {
-        pickedSsBase64 = ev.target.result;
-        const img = document.getElementById("paySsPreview");
-        img.src = pickedSsBase64;
-        img.style.display = "block";
-      };
-      reader.readAsDataURL(file);
-    }
-
-    async function submitPaymentProof() {
-      if (!currentUser || pendingAmount < 1) {
-        showAlert("payFinalMsg", "Pehle amount daal kar QR dikhayein.", false);
-        return;
-      }
-      if (!pickedSsBase64) {
-        showAlert("payFinalMsg", "Payment screenshot upload karna zaroori hai.", false);
-        return;
-      }
-
-      const phone = normPhone(currentUser.phone);
-      const payId = "PAY" + Date.now().toString().slice(-6);
-      const list = getRecordsList();
-      list.push({
-        id: payId,
-        phone: phone,
-        type: "topup",
-        platform: "Wallet Top-Up",
-        service: "Only Screenshot",
-        link: "User Phone: " + phone,
-        qty: 1,
-        amount: pendingAmount,
-        utr: "Only Screenshot",
-        screenshot: pickedSsBase64,
         status: "Pending"
       });
-      saveRecordsList(list);
+
+      await fetchSheetState();
+      openDashboard();
+      showMsg(orderMsg, "Order submit ho gaya hai!", "ok");
+    }
+
+    async function handleTopup() {
+      const topupMsg = document.getElementById("topupMsg");
+      hideMsg(topupMsg);
+      if (!state.currentUser) return;
+
+      const phone = cleanPhone(state.currentUser.phone);
+      const amount = Number(document.getElementById("topupAmount").value || 0);
+      const utr = document.getElementById("topupUtr").value.trim();
+
+      if (amount < 10) {
+        showMsg(topupMsg, "Kam se kam ₹10 daalein.", "error");
+        return;
+      }
+      if (!utr) {
+        showMsg(topupMsg, "UTR number daalein.", "error");
+        return;
+      }
 
       await postToSheet({
-        action: "addTopup",
-        id: payId,
+        id: "TOP" + Date.now(),
         phone: phone,
         type: "Top-Up",
-        plateform: "Wallet Top-Up",
-        platform: "Wallet Top-Up",
-        service: "Only Screenshot",
-        link: "User Phone: " + phone,
+        platform: "Wallet",
+        service: "Add Funds",
+        link: "-",
         qty: 1,
-        amount: pendingAmount,
-        utr: "Only Screenshot",
-        screenshot: "Attached",
+        amount: amount,
+        utr: utr,
         status: "Pending"
       });
 
-      const savedAmt = pendingAmount;
-      pendingAmount = 0;
-      document.getElementById("qrPanel").classList.add("hidden");
-      showAlert("payStep1Msg", "₹" + savedAmt + " payment proof Pending mein bhej diya gaya hai.", true);
-      refreshUserDashboard();
-      if (adminUnlocked) renderAdminRecords();
-    }
-
-    function renderMyHistory(mine) {
-      const body = document.getElementById("myHistoryBody");
-      if (!mine.length) {
-        body.innerHTML = '<tr><td colspan="5">Abhi aapki koi history nahi hai.</td></tr>';
-        return;
-      }
-      body.innerHTML = mine.slice().reverse().map(function (r) {
-        return (
-          '<tr>' +
-            '<td>' + r.id + '</td>' +
-            '<td>' + r.platform + ' — ' + r.service + '</td>' +
-            '<td>' + r.qty + '</td>' +
-            '<td>₹' + r.amount + '</td>' +
-            '<td><strong>' + r.status + '</strong></td>' +
-          '</tr>'
-        );
-      }).join("");
-    }
-
-    function openSsModal(id) {
-      const src = ssStore[id];
-      if (!src) return;
-      document.getElementById("ssModalImg").src = src;
-      document.getElementById("ssModal").classList.remove("hidden");
-    }
-    function closeSsModal() {
-      document.getElementById("ssModal").classList.add("hidden");
-      document.getElementById("ssModalImg").src = "";
-    }
-
-    async function unlockAdminPanel() {
-      const pin = document.getElementById("adminPinInput").value.trim();
-      if (pin !== ADMIN_PIN) {
-        showAlert("adminPinMsg", "Galat password.", false);
-        return;
-      }
-      adminUnlocked = true;
-      document.getElementById("adminPinBox").classList.add("hidden");
-      document.getElementById("adminBodyArea").classList.remove("hidden");
-      await syncAndRenderAdmin();
-    }
-
-    function lockAdminPanel() {
-      adminUnlocked = false;
-      document.getElementById("adminPinInput").value = "";
-      document.getElementById("adminBodyArea").classList.add("hidden");
-      document.getElementById("adminPinBox").classList.remove("hidden");
-    }
-
-    async function syncAndRenderAdmin() {
-      if (!adminUnlocked) return;
       await fetchSheetState();
-      renderAdminRecords();
+      openDashboard();
+      showMsg(topupMsg, "Top-Up request bhej di gayi hai!", "ok");
     }
 
-    function renderAdminRecords() {
-      if (!adminUnlocked) return;
-      const body = document.getElementById("adminRecordsBody");
-      const list = getRecordsList();
-      ssStore = {};
-      showAlert("adminStatusMsg", "All users history loaded (Google Sheet synced).", true);
+    document.getElementById("menuBtn").addEventListener("click", function () {
+      document.getElementById("menuCard").classList.toggle("hidden");
+    });
 
-      if (!list.length) {
-        body.innerHTML = '<tr><td colspan="10">Koi record nahi mila.</td></tr>';
-        return;
-      }
-
-      body.innerHTML = list.slice().reverse().map(function (r) {
-        let ssView = "-";
-        if (r.screenshot && String(r.screenshot).startsWith("data:image")) {
-          ssStore[r.id] = r.screenshot;
-          ssView = '<img src="' + r.screenshot + '" class="ss-thumb" alt="SS" onclick="openSsModal(\'' + r.id + '\')" />';
-        } else if (r.screenshot) {
-          ssView = String(r.screenshot);
-        }
-
-        let actionBtn = "Done";
-        if (r.type === "topup" && r.status === "Pending") {
-          actionBtn = '<button type="button" class="btn btn-sm" onclick="adminApproveTopup(\'' + r.id + '\')">Approve</button>';
-        } else if (r.status !== "Completed" && r.status !== "Approved") {
-          actionBtn = '<button type="button" class="btn btn-outline btn-sm" onclick="adminCompleteItem(\'' + r.id + '\')">Done</button>';
-        }
-
-        return (
-          '<tr>' +
-            '<td>' + r.id + '</td>' +
-            '<td><strong>' + normPhone(r.phone) + '</strong></td>' +
-            '<td>' + r.platform + '<br><small>' + r.service + '</small></td>' +
-            '<td style="word-break:break-all;">' + r.link + '</td>' +
-            '<td>' + r.qty + '</td>' +
-            '<td>₹' + r.amount + '</td>' +
-            '<td>' + r.utr + '</td>' +
-            '<td>' + ssView + '</td>' +
-            '<td><strong>' + r.status + '</strong></td>' +
-            '<td>' + actionBtn + '</td>' +
-          '</tr>'
-        );
-      }).join("");
-    }
-
-    async function adminApproveTopup(id) {
-      if (!adminUnlocked) return;
-      const list = getRecordsList();
-      const item = list.find(function (x) { return String(x.id) === String(id); });
-      if (!item || item.status === "Approved") return;
-      item.status = "Approved";
-      saveRecordsList(list);
-
-      const addAmt = parseInt(item.amount, 10) || 0;
-      const uRow = findSheetUser(item.phone, getUsersCache());
-      const nextBal = (uRow ? (parseInt(uRow.balance, 10) || 0) : 0) + addAmt;
-
-      const usersCache = getUsersCache();
-      const idx = usersCache.findIndex(function (u) { return normPhone(u.phone) === normPhone(item.phone); });
-      if (idx >= 0) {
-        usersCache[idx].balance = nextBal;
-        saveUsersCache(usersCache);
-      }
-
-      await postToSheet({
-        action: "updateStatus",
-        id: item.id,
-        phone: normPhone(item.phone),
-        status: "Approved",
-        addBalance: addAmt,
-        balance: nextBal
-      });
-
+    document.getElementById("loginBtn").addEventListener("click", handleLoginOrRegister);
+    document.getElementById("refreshBtn").addEventListener("click", async function () {
       await fetchSheetState();
-      renderAdminRecords();
-      refreshUserDashboard();
-    }
+      openDashboard();
+    });
 
-    async function adminCompleteItem(id) {
-      if (!adminUnlocked) return;
-      const list = getRecordsList();
-      const item = list.find(function (x) { return String(x.id) === String(id); });
-      if (!item) return;
-      item.status = "Completed";
-      saveRecordsList(list);
+    document.getElementById("logoutBtn").addEventListener("click", function () {
+      state.currentUser = null;
+      document.getElementById("dashCard").classList.add("hidden");
+      document.getElementById("logoutBtn").classList.add("hidden");
+      document.getElementById("loginCard").classList.remove("hidden");
+      document.getElementById("loginPass").value = "";
+    });
 
-      await postToSheet({
-        action: "updateStatus",
-        id: item.id,
-        phone: normPhone(item.phone),
-        status: "Completed"
-      });
+    document.getElementById("tabOrderBtn").addEventListener("click", function () {
+      document.getElementById("tabOrderBtn").classList.add("active");
+      document.getElementById("tabTopupBtn").classList.remove("active");
+      document.getElementById("orderSection").classList.remove("hidden");
+      document.getElementById("topupSection").classList.add("hidden");
+    });
 
-      await fetchSheetState();
-      renderAdminRecords();
-      refreshUserDashboard();
-    }
+    document.getElementById("tabTopupBtn").addEventListener("click", function () {
+      document.getElementById("tabTopupBtn").classList.add("active");
+      document.getElementById("tabOrderBtn").classList.remove("active");
+      document.getElementById("topupSection").classList.remove("hidden");
+      document.getElementById("orderSection").classList.add("hidden");
+    });
 
-    function unlockPanel938() {
-      const pin = document.getElementById("pin938Input").value.trim();
-      if (pin !== PANEL_938_PIN) {
-        showAlert("pin938Msg", "Galat password.", false);
-        return;
-      }
-      panel938Unlocked = true;
-      document.getElementById("pin938Box").classList.add("hidden");
-      document.getElementById("panel938Content").classList.remove("hidden");
-    }
+    document.getElementById("orderService").addEventListener("change", updatePricePreview);
+    document.getElementById("orderQty").addEventListener("input", updatePricePreview);
+    document.getElementById("placeOrderBtn").addEventListener("click", handlePlaceOrder);
+    document.getElementById("submitTopupBtn").addEventListener("click", handleTopup);
 
-    async function applyQuickBalance938() {
-      if (!panel938Unlocked) return;
-      const phone = normPhone(document.getElementById("quickAddPhone").value);
-      const amt = parseInt(document.getElementById("quickAddAmt").value, 10) || 0;
-      if (phone.length < 10 || amt < 1) {
-        showAlert("panel938Msg", "Sahi 10-digit phone number aur amount daalein.", false);
-        return;
-      }
+    document.getElementById("openExtraBtn").addEventListener("click", function () {
+      document.getElementById("menuCard").classList.add("hidden");
+      document.getElementById("extraCard").classList.remove("hidden");
+    });
 
-      const state = await fetchSheetState();
-      const uRow = findSheetUser(phone, state.users);
-      const nextBal = (uRow ? (parseInt(uRow.balance, 10) || 0) : 0) + amt;
+    document.getElementById("closeExtraBtn").addEventListener("click", function () {
+      document.getElementById("extraCard").classList.add("hidden");
+    });
 
-      const usersCache = getUsersCache();
-      const idx = usersCache.findIndex(function (u) { return normPhone(u.phone) === phone; });
-      if (idx >= 0) {
-        usersCache[idx].balance = nextBal;
+    document.getElementById("extraUnlockBtn").addEventListener("click", function () {
+      const code = String(document.getElementById("extraCodeInput").value || "").trim();
+      const extraMsg = document.getElementById("extraMsg");
+      if (code === EXTRA_PASSCODE) {
+        hideMsg(extraMsg);
+        document.getElementById("extraLoginBox").classList.add("hidden");
+        document.getElementById("extraBodyBox").classList.remove("hidden");
       } else {
-        usersCache.push({ phone: phone, name: "User " + phone, password: "", balance: nextBal, orders: 0, spent: 0 });
+        showMsg(extraMsg, "Galat code.", "error");
       }
-      saveUsersCache(usersCache);
+    });
+
+    document.getElementById("adminAddBalBtn").addEventListener("click", async function () {
+      const phone = cleanPhone(document.getElementById("adminPhone").value);
+      const addBal = Number(document.getElementById("adminAddBal").value || 0);
+      const adminMsg = document.getElementById("adminMsg");
+
+      if (phone.length !== 10 || addBal <= 0) {
+        showMsg(adminMsg, "Sahi 10-digit number aur amount daalein.", "error");
+        return;
+      }
 
       await postToSheet({
         action: "addBalance",
         phone: phone,
-        addBalance: amt,
-        balance: nextBal
+        addBalance: addBal
       });
 
       await fetchSheetState();
-      showAlert("panel938Msg", phone + " ka naya balance ₹" + nextBal + " ho gaya.", true);
-      refreshUserDashboard();
-    }
-
-    window.addEventListener("DOMContentLoaded", async function () {
-      const savedSession = loadSession();
-      if (savedSession && normPhone(savedSession.phone).length >= 10) {
-        currentUser = {
-          phone: normPhone(savedSession.phone),
-          password: String(savedSession.password || "")
-        };
-        hideAllMainCards();
-        document.getElementById("appArea").classList.remove("hidden");
-        syncServices();
-        refreshUserDashboard();
-        switchSection("order");
-        await fetchSheetState();
-        refreshUserDashboard();
+      if (state.currentUser && cleanPhone(state.currentUser.phone) === phone) {
+        openDashboard();
       }
+      showMsg(adminMsg, "Balance add kar diya gaya hai.", "ok");
     });
+
+    updatePricePreview();
+    fetchSheetState();
   </script>
 </body>
 </html>
