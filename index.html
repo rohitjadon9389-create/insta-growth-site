@@ -21,7 +21,7 @@
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, Arial, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); }
-    .wrap { max-width: 960px; margin: 0 auto; padding: 14px 14px 64px; }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 14px 14px 64px; }
 
     .topbar {
       position: sticky; top: 0; z-index: 20;
@@ -46,8 +46,7 @@
       color: var(--green-dark); border: 1px solid var(--border);
     }
     .social-chip:hover { background: var(--green); color: #ffffff; border-color: var(--green); }
-
-    .menu-area { position: relative; display: flex; align-items: center; gap: 8px; }
+        .menu-area { position: relative; display: flex; align-items: center; gap: 8px; }
     .dots-btn {
       width: 38px; height: 38px; border-radius: 10px;
       border: 1px solid var(--border); background: var(--soft);
@@ -111,7 +110,7 @@
     }
     .btn:hover { background: var(--green-dark); }
     .btn-outline { background: #ffffff; color: var(--green-dark); border: 1px solid var(--green); }
-    .btn-sm { width: auto; margin-top: 6px; margin-right: 6px; padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-sm { width: auto; margin-top: 0; padding: 6px 10px; font-size: 12px; border-radius: 8px; }
 
     .qr-box {
       margin-top: 14px; border: 1px solid var(--border); border-radius: 14px;
@@ -141,31 +140,17 @@
     th, td { border: 1px solid var(--border); padding: 8px; text-align: left; vertical-align: top; }
     th { background: var(--soft); color: var(--green-dark); }
     .ss-thumb {
-      width: 74px; height: 74px; object-fit: cover; border-radius: 8px;
-      border: 1px solid var(--border); cursor: pointer; display: block; background: #fff;
+      width: 68px; height: 68px; object-fit: cover; border-radius: 8px;
+      border: 1px solid var(--border); cursor: pointer; display: block;
     }
-
-    .ss-gallery {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-      gap: 10px; margin: 10px 0 14px;
-    }
-    .ss-card {
-      border: 1px solid var(--border); border-radius: 10px; padding: 6px;
-      background: var(--soft); font-size: 11px;
-    }
-    .ss-card img {
-      width: 100%; height: 92px; object-fit: cover; border-radius: 6px;
-      cursor: pointer; background: #fff;
-    }
-
     .ss-modal {
       position: fixed; inset: 0; z-index: 90;
-      background: rgba(0, 0, 0, 0.85);
+      background: rgba(0, 0, 0, 0.78);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       padding: 16px;
     }
     .ss-modal-img {
-      max-width: 96vw; max-height: 82vh; border-radius: 12px;
+      max-width: 95vw; max-height: 80vh; border-radius: 12px;
       background: #ffffff; border: 2px solid #ffffff; object-fit: contain;
     }
   </style>
@@ -190,7 +175,7 @@
         <button type="button" class="dots-btn" onclick="toggleDotsMenu(event)" title="Menu">⋮</button>
         <div id="dotsMenu" class="dots-menu hidden">
           <button type="button" class="dots-item" onclick="openPanelFromMenu('panel938933')">Extra Panel (938933)</button>
-          <button type="button" class="dots-item" onclick="openPanelFromMenu('admin572732')">Personal Panel (572732)</button>
+          <button type="button" class="dots-item" onclick="openPanelFromMenu('admin572732')">Admin Panel (572732)</button>
           <button type="button" class="dots-item" id="menuLogoutBtn" onclick="logoutCustomer()">Logout</button>
         </div>
       </div>
@@ -202,10 +187,8 @@
       <form id="authForm">
         <label>Mobile Number</label>
         <input type="tel" id="loginPhone" placeholder="10 digit mobile number" maxlength="15" required />
-
         <label>4-Word / 4-Digit Password</label>
         <input type="password" id="loginPass" placeholder="Exact 4 characters" minlength="4" maxlength="4" required />
-
         <button type="submit" class="btn">Login / Open Account</button>
       </form>
       <div id="authMsg" class="msg"></div>
@@ -219,28 +202,25 @@
           <div class="stat-lbl">Welcome To Prime Growth (<span id="activePhoneText"></span>)</div>
         </div>
       </div>
-
       <div class="stat-card">
         <div class="stat-icon">💳</div>
         <div class="stat-body">
           <div class="stat-val" id="userSpentText">₹0</div>
-          <div class="stat-lbl">Total Spent (Aapki ID)</div>
+          <div class="stat-lbl">Total Spent (Approved Orders)</div>
         </div>
       </div>
-
       <div class="stat-card">
         <div class="stat-icon">📦</div>
         <div class="stat-body">
           <div class="stat-val" id="userOrdersCountText">0</div>
-          <div class="stat-lbl">Total Orders (Aapki ID)</div>
+          <div class="stat-lbl">Total Orders</div>
         </div>
       </div>
-
       <div class="stat-card">
         <div class="stat-icon">💰</div>
         <div class="stat-body">
           <div class="stat-val" id="userBalanceText">₹0</div>
-          <div class="stat-lbl">Total Balance (Aapki ID)</div>
+          <div class="stat-lbl">Available Balance</div>
         </div>
       </div>
             <div class="nav-row">
@@ -251,30 +231,25 @@
 
       <div id="orderSection" class="card">
         <h2>New Order</h2>
-        <p class="sub">Apne wallet balance se order lagayein.</p>
+        <p class="sub">Order submit hone ke baad Admin Panel (572732) se check & approve hoga.</p>
         <form id="orderForm">
           <label>Category</label>
           <select id="platform" onchange="syncServices()" required>
             <option value="Instagram">Instagram</option>
             <option value="YouTube">YouTube</option>
           </select>
-
           <label>Services</label>
           <select id="service" onchange="calcCharge()" required></select>
-
           <label>Link</label>
           <input type="url" id="targetLink" placeholder="https://..." required />
-
           <label>Quantity</label>
           <input type="number" id="qtyInput" min="1" step="1" oninput="calcCharge()" onchange="calcCharge()" required />
           <div id="serviceHint" class="hint"></div>
-
           <div class="charge-box">
             <span>Charge</span>
             <span id="chargeText">₹0</span>
           </div>
-
-          <button type="submit" class="btn">New Order</button>
+          <button type="submit" class="btn">Submit Order (Pending Check)</button>
         </form>
         <div id="orderMsg" class="msg"></div>
       </div>
@@ -282,24 +257,20 @@
       <div id="addPaySection" class="card hidden">
         <h2>Add Payment</h2>
         <p class="sub">QR scan karke payment karein aur <strong>Only Screenshot</strong> upload karein.</p>
-
         <form id="payStepForm">
           <label>Amount (₹)</label>
           <input type="number" id="payAmount" min="1" step="1" value="100" required />
           <button type="submit" class="btn">Show QR Code</button>
         </form>
         <div id="payStep1Msg" class="msg"></div>
-
         <div id="qrPanel" class="qr-box hidden">
           <h3>Scan QR & Pay</h3>
           <img src="./qr.jpg" alt="QR Code" class="qr-img" onerror="onQrError(this)" />
           <div id="qrErrText" class="hint hidden" style="color:#991b1b;">qr.jpg file repo mein upload karein.</div>
           <div class="sub">Amount: <strong id="qrAmtLabel">₹0</strong> | Mode: <strong>Only Screenshot</strong></div>
-
-          <label>Payment Screenshot (Required)</label>
+          <label>Payment Screenshot</label>
           <input type="file" id="paySsInput" accept="image/*" onchange="onPickScreenshot(this)" required />
           <img id="paySsPreview" class="preview-img" alt="Preview" />
-
           <button type="button" class="btn" onclick="submitPaymentProof()">Submit Payment (Pending)</button>
           <div id="payFinalMsg" class="msg"></div>
         </div>
@@ -307,57 +278,36 @@
 
       <div id="historySection" class="card hidden">
         <h2>My History</h2>
-        <p class="sub">Sirf aapki ID ke orders aur payments yahan dikhenge.</p>
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Details</th>
-                <th>Qty</th>
-                <th>Amount</th>
-                <th>Status</th>
-              </tr>
-            </thead>
+            <thead><tr><th>ID</th><th>Details</th><th>Qty</th><th>Amount</th><th>Status</th></tr></thead>
             <tbody id="myHistoryBody"></tbody>
           </table>
         </div>
       </div>
     </div>
-        <div id="adminSection" class="card hidden">
-      <h2>Personal Panel (572732)</h2>
-      <p class="sub">Sabhi phone numbers ke orders, payment screenshots, aur manual Done / Not Done approval.</p>
 
+    <div id="adminSection" class="card hidden">
+      <h2>Admin Panel (572732)</h2>
+      <p class="sub">Sabhi phones ke orders, payment screenshots, approve aur done/reject controls.</p>
       <div id="adminPinBox">
         <label>Enter Password</label>
-        <input type="password" id="adminPinInput" placeholder="Enter 572732" maxlength="10" />
-        <button type="button" class="btn" onclick="unlockAdminPanel()">Unlock Personal Panel</button>
+        <input type="password" id="adminPinInput" placeholder="572732" maxlength="10" />
+        <button type="button" class="btn" onclick="unlockAdminPanel()">Unlock Admin Panel</button>
         <button type="button" class="btn btn-outline" onclick="backToMainView()">Back</button>
         <div id="adminPinMsg" class="msg"></div>
       </div>
-
       <div id="adminBodyArea" class="hidden">
         <button type="button" class="btn btn-sm" onclick="syncAndRenderAdmin()">Refresh All Phones</button>
         <button type="button" class="btn btn-outline btn-sm" onclick="lockAdminPanel()">Lock</button>
         <button type="button" class="btn btn-outline btn-sm" onclick="backToMainView()">Back</button>
         <div id="adminStatusMsg" class="msg"></div>
-
-        <h3>All Payment Screenshots</h3>
-        <div id="adminSsGallery" class="ss-gallery"></div>
-
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>ID</th>
-                <th>Phone</th>
-                <th>Type & Service</th>
-                <th>Link / Info</th>
-                <th>Qty</th>
-                <th>Amount</th>
-                <th>Screenshot</th>
-                <th>Status</th>
-                <th>Action</th>
+                <th>ID</th><th>Phone</th><th>Type & Service</th><th>Link</th>
+                <th>Qty</th><th>Amount</th><th>Proof</th><th>Screenshot</th><th>Status</th><th>Action</th>
               </tr>
             </thead>
             <tbody id="adminRecordsBody"></tbody>
@@ -368,20 +318,18 @@
 
     <div id="panel938933Section" class="card hidden">
       <h2>Extra Panel (938933)</h2>
-      <p class="sub">Bonus / balance add karne ke liye extra panel.</p>
-
+      <p class="sub">Sirf bonus / direct wallet balance add karne ke liye.</p>
       <div id="pin938Box">
         <label>Enter Password</label>
-        <input type="password" id="pin938Input" placeholder="Enter 938933" maxlength="10" />
+        <input type="password" id="pin938Input" placeholder="938933" maxlength="10" />
         <button type="button" class="btn" onclick="unlockPanel938()">Open Extra Panel</button>
         <button type="button" class="btn btn-outline" onclick="backToMainView()">Back</button>
         <div id="pin938Msg" class="msg"></div>
       </div>
-
       <div id="panel938Content" class="hidden">
         <label>Target User Phone</label>
         <input type="tel" id="quickAddPhone" placeholder="e.g. 9876543210" />
-        <label>Add Bonus / Balance (₹)</label>
+        <label>Add Bonus Balance (₹)</label>
         <input type="number" id="quickAddAmt" min="1" step="1" placeholder="100" />
         <button type="button" class="btn" onclick="applyQuickBalance938()">Add Balance to User</button>
         <button type="button" class="btn btn-outline" onclick="backToMainView()">Back</button>
@@ -392,10 +340,10 @@
 
   <div id="ssModal" class="ss-modal hidden" onclick="closeSsModal()">
     <img id="ssModalImg" class="ss-modal-img" alt="Full Screenshot" onclick="event.stopPropagation()" />
-    <button type="button" class="btn btn-sm" style="margin-top:12px;" onclick="closeSsModal()">Close HD Preview</button>
+    <button type="button" class="btn btn-sm" style="margin-top:12px;" onclick="closeSsModal()">Close Preview</button>
   </div>
     <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwG1nF23qve5otvrx5btPbxhiMWmb_M6g9oFIgOUNU1e7UaJakmPvjwrE9L5SePOZeC/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbziJcjOqq0lqLkEPs_LkpK01dwoDh32-31FnxhXDlQZUTx4nZWsVxQdVQx386knKdg/exec";
     const ADMIN_PIN = "572732";
     const PANEL_938_PIN = "938933";
 
@@ -414,30 +362,13 @@
       }
     };
 
-    let currentUser = null;
-    let pendingAmount = 0;
-    let pickedSsBase64 = "";
-    let adminUnlocked = false;
-    let panel938Unlocked = false;
-    let ssStore = {};
+    let currentUser = null, pendingAmount = 0, pickedSsBase64 = "";
+    let adminUnlocked = false, panel938Unlocked = false, ssStore = {};
 
     function normPhone(p) {
       const d = String(p || "").replace(/\D/g, "");
       return d.length > 10 ? d.slice(-10) : d;
     }
-
-    function toImageUrl(val) {
-      if (!val || val === "-" || val === "No" || val === "Attached") return "";
-      const s = String(val).trim();
-      if (s.startsWith("data:image/")) return s;
-      const driveMatch = s.match(/\/d\/([-\w]{25,})/) || s.match(/[?&]id=([-\w]{25,})/) || s.match(/^([-\w]{25,})$/);
-      if (driveMatch) {
-        return "https://drive.google.com/uc?export=view&id=" + driveMatch[1];
-      }
-      if (/^https?:\/\//i.test(s)) return s;
-      return "";
-    }
-
     function showAlert(id, text, ok) {
       const el = document.getElementById(id);
       if (!el) return;
@@ -445,126 +376,80 @@
       el.className = "msg " + (ok ? "ok" : "err");
       el.style.display = "block";
     }
-
     function getUsersMap() {
       try {
         const raw = JSON.parse(localStorage.getItem("pg_users_v1") || "{}");
-        const cleanMap = {};
-        Object.keys(raw).forEach(function (k) {
-          const p = normPhone(k);
-          if (p) cleanMap[p] = raw[k];
-        });
-        return cleanMap;
+        const clean = {};
+        Object.keys(raw).forEach(k => { const p = normPhone(k); if (p) clean[p] = raw[k]; });
+        return clean;
       } catch (_) { return {}; }
     }
-    function saveUsersMap(map) {
-      try { localStorage.setItem("pg_users_v1", JSON.stringify(map)); } catch (_) {}
-    }
-    function getRecordsList() {
-      try { return JSON.parse(localStorage.getItem("pg_records_v1") || "[]"); } catch (_) { return []; }
-    }
-    function saveRecordsList(list) {
-      try { localStorage.setItem("pg_records_v1", JSON.stringify(list)); } catch (_) {}
-    }
+    function saveUsersMap(m) { try { localStorage.setItem("pg_users_v1", JSON.stringify(m)); } catch (_) {} }
+    function getRecordsList() { try { return JSON.parse(localStorage.getItem("pg_records_v1") || "[]"); } catch (_) { return []; } }
+    function saveRecordsList(l) { try { localStorage.setItem("pg_records_v1", JSON.stringify(l)); } catch (_) {} }
     function getBalanceFor(phone) {
-      const p = normPhone(phone);
-      try { return parseInt(localStorage.getItem("pg_bal_" + p) || "0", 10) || 0; } catch (_) { return 0; }
+      try { return parseInt(localStorage.getItem("pg_bal_" + normPhone(phone)) || "0", 10) || 0; } catch (_) { return 0; }
     }
     function setBalanceFor(phone, amt) {
-      const p = normPhone(phone);
       const clean = Math.max(0, parseInt(amt, 10) || 0);
-      try { localStorage.setItem("pg_bal_" + p, String(clean)); } catch (_) {}
+      try { localStorage.setItem("pg_bal_" + normPhone(phone), String(clean)); } catch (_) {}
       return clean;
     }
-
     function sendToSheet(payload) {
-      const cleanPayload = Object.assign({}, payload);
-      if (cleanPayload.phone) cleanPayload.phone = normPhone(cleanPayload.phone);
-      return fetch(SCRIPT_URL, {
-        method: "POST",
-        mode: "no-cors",
-        body: JSON.stringify(cleanPayload)
-      }).catch(function () {});
+      const body = Object.assign({}, payload);
+      if (body.phone) body.phone = normPhone(body.phone);
+      return fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", body: JSON.stringify(body) }).catch(() => {});
     }
-
     function normalizeSheetRow(row, localMap) {
       const id = String(row.id || "");
-      const phone = normPhone(row.phone);
-      const rawType = String(row.type || "").toLowerCase();
-      const type = rawType.includes("top") || rawType === "deposit" ? "topup" : "order";
-      const localItem = localMap[id] || {};
-      const sheetSs = toImageUrl(row.screenshot || row.utr || "");
-      const localSs = toImageUrl(localItem.screenshot || "");
-
+      const local = localMap[id] || {};
+      const type = String(row.type || local.type || "").toLowerCase().includes("top") ? "topup" : "order";
+      const ss = (row.screenshot && String(row.screenshot).startsWith("http"))
+        ? row.screenshot
+        : (local.screenshot || row.screenshot || "");
       return {
         id: id,
-        phone: phone,
+        phone: normPhone(row.phone || local.phone),
         type: type,
-        platform: row.platform || localItem.platform || "",
-        service: row.service || localItem.service || "",
-        link: row.link || localItem.link || "",
-        qty: Number(row.qty || localItem.qty || 0),
-        amount: Number(row.amount || localItem.amount || 0),
-        screenshot: sheetSs || localSs || "",
-        status: row.status || localItem.status || "Pending"
+        platform: row.platform || local.platform || "General",
+        service: row.service || local.service || "Service",
+        link: row.link || local.link || "",
+        qty: Number(row.qty || local.qty || 0),
+        amount: Number(row.amount || local.amount || 0),
+        utr: "Only Screenshot",
+        screenshot: ss,
+        status: row.status || local.status || "Pending"
       };
     }
-
     async function fetchAllSheetRecords() {
       const localList = getRecordsList();
       const localMap = {};
-      localList.forEach(function (item) {
-        if (item && item.id) localMap[String(item.id)] = item;
-      });
-
-      if (!SCRIPT_URL || SCRIPT_URL.includes("...")) return localList;
-
+      localList.forEach(item => { if (item && item.id) localMap[String(item.id)] = item; });
       try {
         const res = await fetch(SCRIPT_URL);
         const data = await res.json();
         if (!Array.isArray(data.records)) return localList;
-
-        if (Array.isArray(data.users)) {
-          data.users.forEach(function (u) {
-            const p = normPhone(u.phone);
-            if (p) setBalanceFor(p, Number(u.balance || 0));
-          });
-        }
-
-        const sheetRows = data.records
-          .filter(function (r) { return r && r.id; })
-          .map(function (r) { return normalizeSheetRow(r, localMap); });
-
-        const sheetIds = new Set(sheetRows.map(function (r) { return String(r.id); }));
-        const pendingLocal = localList.filter(function (r) {
-          return r && r.id && !sheetIds.has(String(r.id));
-        });
-
+        const sheetRows = data.records.filter(r => r && r.id).map(r => normalizeSheetRow(r, localMap));
+        const ids = new Set(sheetRows.map(r => String(r.id)));
+        const pendingLocal = localList.filter(r => r && r.id && !ids.has(String(r.id)));
         const merged = sheetRows.concat(pendingLocal);
         saveRecordsList(merged);
         return merged;
-      } catch (_) {
-        return localList;
-      }
+      } catch (_) { return localList; }
     }
-
-    function toggleDotsMenu(ev) {
+          function toggleDotsMenu(ev) {
       if (ev) ev.stopPropagation();
       document.getElementById("dotsMenu").classList.toggle("hidden");
     }
-
-    document.addEventListener("click", function () {
+    document.addEventListener("click", () => {
       const m = document.getElementById("dotsMenu");
       if (m && !m.classList.contains("hidden")) m.classList.add("hidden");
     });
-
     function hideAllMainCards() {
-      document.getElementById("loginCard").classList.add("hidden");
-      document.getElementById("appArea").classList.add("hidden");
-      document.getElementById("adminSection").classList.add("hidden");
-      document.getElementById("panel938933Section").classList.add("hidden");
+      ["loginCard", "appArea", "adminSection", "panel938933Section"].forEach(id =>
+        document.getElementById(id).classList.add("hidden")
+      );
     }
-
     async function openPanelFromMenu(panelKey) {
       document.getElementById("dotsMenu").classList.add("hidden");
       hideAllMainCards();
@@ -572,50 +457,35 @@
       if (panelKey === "admin572732") {
         document.getElementById("adminSection").classList.remove("hidden");
         if (adminUnlocked) renderAdminRecords();
-      } else if (panelKey === "panel938933") {
+      } else {
         document.getElementById("panel938933Section").classList.remove("hidden");
       }
     }
-
     function backToMainView() {
       hideAllMainCards();
-      if (currentUser) {
-        document.getElementById("appArea").classList.remove("hidden");
-        refreshUserDashboard();
-      } else {
-        document.getElementById("loginCard").classList.remove("hidden");
-      }
+      if (currentUser) { document.getElementById("appArea").classList.remove("hidden"); refreshUserDashboard(); }
+      else document.getElementById("loginCard").classList.remove("hidden");
     }
 
     document.getElementById("authForm").addEventListener("submit", async function (e) {
       e.preventDefault();
       const phone = normPhone(document.getElementById("loginPhone").value);
       const pass = document.getElementById("loginPass").value;
-
       if (phone.length < 10 || pass.length !== 4) {
-        showAlert("authMsg", "10-digit number aur exact 4-character password daalna zaroori hai.", false);
+        showAlert("authMsg", "10-digit number aur exact 4-character password daalein.", false);
         return;
       }
-
       const users = getUsersMap();
-      if (users[phone]) {
-        if (users[phone].pass !== pass) {
-          showAlert("authMsg", "Galat password!", false);
-          return;
-        }
-      } else {
-        users[phone] = { id: phone, phone: phone, pass: pass, createdAt: Date.now() };
-        saveUsersMap(users);
-        await sendToSheet({ action: "register", phone: phone, name: "User " + phone, password: pass, balance: 0 });
+      if (users[phone] && users[phone].pass !== pass) {
+        showAlert("authMsg", "Galat password!", false);
+        return;
       }
-
-      currentUser = { id: phone, phone: phone, pass: pass };
+      if (!users[phone]) { users[phone] = { id: phone, phone, pass, createdAt: Date.now() }; saveUsersMap(users); }
+      currentUser = { id: phone, phone, pass };
       document.getElementById("loginPass").value = "";
       hideAllMainCards();
       document.getElementById("appArea").classList.remove("hidden");
-      syncServices();
-      refreshUserDashboard();
-      switchSection("order");
+      syncServices(); refreshUserDashboard(); switchSection("order");
       await fetchAllSheetRecords();
       refreshUserDashboard();
     });
@@ -627,28 +497,26 @@
       hideAllMainCards();
       document.getElementById("loginCard").classList.remove("hidden");
     }
-          function refreshUserDashboard() {
+
+    function refreshUserDashboard() {
       if (!currentUser) return;
       const phone = normPhone(currentUser.phone);
-      const bal = getBalanceFor(phone);
-      const mine = getRecordsList().filter(function (r) { return normPhone(r.phone) === phone; });
-      const ordersOnly = mine.filter(function (r) { return r.type === "order"; });
-      const spent = ordersOnly.reduce(function (sum, item) {
-        return sum + (parseInt(item.amount, 10) || 0);
-      }, 0);
+      const mine = getRecordsList().filter(r => normPhone(r.phone) === phone);
+      const approvedOrders = mine.filter(r => r.type === "order" && (r.status === "Approved" || r.status === "Completed"));
+      const spent = approvedOrders.reduce((s, i) => s + (parseInt(i.amount, 10) || 0), 0);
 
       document.getElementById("welcomeUserText").textContent = "User " + phone;
       document.getElementById("activePhoneText").textContent = phone;
       document.getElementById("userSpentText").textContent = "₹" + spent;
-      document.getElementById("userOrdersCountText").textContent = String(ordersOnly.length);
-      document.getElementById("userBalanceText").textContent = "₹" + bal;
+      document.getElementById("userOrdersCountText").textContent = String(mine.filter(r => r.type === "order").length);
+      document.getElementById("userBalanceText").textContent = "₹" + getBalanceFor(phone);
       renderMyHistory(mine);
     }
 
     function switchSection(sec) {
-      document.getElementById("orderSection").classList.toggle("hidden", sec !== "order");
-      document.getElementById("addPaySection").classList.toggle("hidden", sec !== "addpay");
-      document.getElementById("historySection").classList.toggle("hidden", sec !== "history");
+      ["order", "addpay", "history"].forEach(k => {
+        document.getElementById(k + "Section").classList.toggle("hidden", sec !== k);
+      });
       document.getElementById("btnTabOrder").classList.toggle("active", sec === "order");
       document.getElementById("btnTabAddPay").classList.toggle("active", sec === "addpay");
       document.getElementById("btnTabHistory").classList.toggle("active", sec === "history");
@@ -658,35 +526,26 @@
       const platform = document.getElementById("platform").value;
       const sel = document.getElementById("service");
       const keys = Object.keys(PRICING[platform]);
-      sel.innerHTML = keys.map(function (k) { return '<option value="' + k + '">' + k + '</option>'; }).join("");
+      sel.innerHTML = keys.map(k => `<option value="${k}">${k}</option>`).join("");
       const first = PRICING[platform][keys[0]];
       document.getElementById("qtyInput").value = first.min > 1 ? first.min : 1000;
       calcCharge();
     }
 
     function calcCharge() {
-      const platform = document.getElementById("platform").value;
-      const service = document.getElementById("service").value;
-      const rule = PRICING[platform][service];
+      const rule = PRICING[document.getElementById("platform").value][document.getElementById("service").value];
       const qty = parseInt(document.getElementById("qtyInput").value, 10) || 0;
       document.getElementById("serviceHint").textContent = rule.label;
-
-      let amt = 0;
-      if (qty >= rule.min && qty > 0) amt = Math.ceil((qty / rule.per) * rule.rate);
+      const amt = (qty >= rule.min && qty > 0) ? Math.ceil((qty / rule.per) * rule.rate) : 0;
       document.getElementById("chargeText").textContent = "₹" + amt;
-      return { rule: rule, qty: qty, amt: amt };
+      return { rule, qty, amt };
     }
 
     document.getElementById("orderForm").addEventListener("submit", async function (e) {
       e.preventDefault();
       if (!currentUser) return;
       const phone = normPhone(currentUser.phone);
-      const calc = calcCharge();
-      const { rule, qty, amt } = calc;
-      const platform = document.getElementById("platform").value;
-      const service = document.getElementById("service").value;
-      const link = document.getElementById("targetLink").value.trim();
-
+      const { rule, qty, amt } = calcCharge();
       if (qty < rule.min || amt <= 0) {
         showAlert("orderMsg", "Minimum quantity " + rule.min + " honi chahiye.", false);
         return;
@@ -696,148 +555,87 @@
         showAlert("orderMsg", "Balance kam hai (Available: ₹" + bal + ", Needed: ₹" + amt + ").", false);
         return;
       }
-
-      setBalanceFor(phone, bal - amt);
-
-      const list = getRecordsList();
       const newOrd = {
         id: "ORD" + Date.now().toString().slice(-6),
-        phone: phone,
-        type: "order",
-        platform: platform,
-        service: service,
-        link: link,
-        qty: qty,
-        amount: amt,
-        screenshot: "",
-        status: "Pending"
+        phone, type: "order",
+        platform: document.getElementById("platform").value,
+        service: document.getElementById("service").value,
+        link: document.getElementById("targetLink").value.trim(),
+        qty, amount: amt, utr: "Only Screenshot", screenshot: "", status: "Pending Approval"
       };
+      const list = getRecordsList();
       list.push(newOrd);
       saveRecordsList(list);
 
-      await sendToSheet({
-        id: newOrd.id,
-        phone: newOrd.phone,
-        type: "Order",
-        platform: newOrd.platform,
-        service: newOrd.service,
-        link: newOrd.link,
-        qty: newOrd.qty,
-        amount: newOrd.amount,
-        deductBalance: true,
-        status: "Pending"
-      });
-
+      await sendToSheet(Object.assign({}, newOrd, { type: "Order", screenshotBase64: "" }));
       document.getElementById("targetLink").value = "";
-      showAlert("orderMsg", "Order " + newOrd.id + " (₹" + amt + ") lag gaya!", true);
+      showAlert("orderMsg", "Order " + newOrd.id + " Pending Approval mein bhej diya gaya hai. Balance 572732 verify ke baad katega.", true);
       refreshUserDashboard();
       if (adminUnlocked) renderAdminRecords();
     });
 
-    function onQrError(img) {
-      img.style.display = "none";
-      document.getElementById("qrErrText").classList.remove("hidden");
-    }
+    function onQrError(img) { img.style.display = "none"; document.getElementById("qrErrText").classList.remove("hidden"); }
 
     document.getElementById("payStepForm").addEventListener("submit", function (e) {
       e.preventDefault();
       const amt = parseInt(document.getElementById("payAmount").value, 10) || 0;
-      if (amt < 1) {
-        showAlert("payStep1Msg", "Kam se kam ₹1 amount daalein.", false);
-        return;
-      }
-      pendingAmount = amt;
-      pickedSsBase64 = "";
+      if (amt < 1) { showAlert("payStep1Msg", "Kam se kam ₹1 daalein.", false); return; }
+      pendingAmount = amt; pickedSsBase64 = "";
       document.getElementById("paySsInput").value = "";
       document.getElementById("paySsPreview").style.display = "none";
       document.getElementById("qrAmtLabel").textContent = "₹" + amt;
       document.getElementById("qrPanel").classList.remove("hidden");
-      showAlert("payStep1Msg", "QR dikh gaya hai. Payment karke screenshot upload karein.", true);
+      showAlert("payStep1Msg", "QR dikh gaya hai. Screenshot upload karke submit karein.", true);
     });
 
     function onPickScreenshot(input) {
       const file = input.files && input.files[0];
       if (!file) { pickedSsBase64 = ""; return; }
       const reader = new FileReader();
-      reader.onload = function (ev) {
+      reader.onload = ev => {
         pickedSsBase64 = ev.target.result;
         const img = document.getElementById("paySsPreview");
-        img.src = pickedSsBase64;
-        img.style.display = "block";
+        img.src = pickedSsBase64; img.style.display = "block";
       };
       reader.readAsDataURL(file);
     }
 
     async function submitPaymentProof() {
-      if (!currentUser || pendingAmount < 1) {
-        showAlert("payFinalMsg", "Pehle amount daal kar QR dikhayein.", false);
-        return;
-      }
-      if (!pickedSsBase64) {
-        showAlert("payFinalMsg", "Only Screenshot allow hai — photo upload karein.", false);
-        return;
-      }
-
+      if (!currentUser || pendingAmount < 1) { showAlert("payFinalMsg", "Pehle QR dikhayein.", false); return; }
+      if (!pickedSsBase64) { showAlert("payFinalMsg", "Screenshot upload karna zaroori hai.", false); return; }
       const phone = normPhone(currentUser.phone);
       const payId = "PAY" + Date.now().toString().slice(-6);
+      const row = {
+        id: payId, phone, type: "topup", platform: "Wallet Top-Up", service: "Only Screenshot",
+        link: "User Phone: " + phone, qty: 1, amount: pendingAmount,
+        utr: "Only Screenshot", screenshot: pickedSsBase64, status: "Pending"
+      };
       const list = getRecordsList();
-      list.push({
-        id: payId,
-        phone: phone,
-        type: "topup",
-        platform: "Wallet Top-Up",
-        service: "Only Screenshot",
-        link: "Phone: " + phone,
-        qty: 1,
-        amount: pendingAmount,
-        screenshot: pickedSsBase64,
-        status: "Pending"
-      });
+      list.push(row);
       saveRecordsList(list);
 
       await sendToSheet({
-        id: payId,
-        phone: phone,
-        type: "Top-Up",
-        platform: "Wallet Top-Up",
-        service: "Only Screenshot",
-        link: "Phone: " + phone,
-        qty: 1,
-        amount: pendingAmount,
-        screenshotBase64: pickedSsBase64,
-        status: "Pending"
+        id: payId, phone, type: "Top-Up", platform: "Wallet Top-Up", service: "Only Screenshot",
+        link: "User Phone: " + phone, qty: 1, amount: pendingAmount,
+        utr: "Only Screenshot", screenshotBase64: pickedSsBase64, screenshot: pickedSsBase64, status: "Pending"
       });
 
       const savedAmt = pendingAmount;
       pendingAmount = 0;
       document.getElementById("qrPanel").classList.add("hidden");
-      showAlert("payStep1Msg", "₹" + savedAmt + " screenshot Pending mein bhej diya gaya hai. Balance auto-add nahi hoga.", true);
+      showAlert("payStep1Msg", "₹" + savedAmt + " screenshot Pending mein bhej diya gaya hai.", true);
       refreshUserDashboard();
       if (adminUnlocked) renderAdminRecords();
-    }
-
-    function renderMyHistory(mine) {
+          }
+          function renderMyHistory(mine) {
       const body = document.getElementById("myHistoryBody");
-      if (!mine.length) {
-        body.innerHTML = '<tr><td colspan="5">Abhi aapki koi history nahi hai.</td></tr>';
-        return;
-      }
-      body.innerHTML = mine.slice().reverse().map(function (r) {
-        return (
-          '<tr>' +
-            '<td>' + r.id + '</td>' +
-            '<td>' + r.platform + ' — ' + r.service + '</td>' +
-            '<td>' + r.qty + '</td>' +
-            '<td>₹' + r.amount + '</td>' +
-            '<td><strong>' + r.status + '</strong></td>' +
-          '</tr>'
-        );
-      }).join("");
+      if (!mine.length) { body.innerHTML = '<tr><td colspan="5">Abhi koi history nahi hai.</td></tr>'; return; }
+      body.innerHTML = mine.slice().reverse().map(r =>
+        `<tr><td>${r.id}</td><td>${r.platform} — ${r.service}</td><td>${r.qty}</td><td>₹${r.amount}</td><td><strong>${r.status}</strong></td></tr>`
+      ).join("");
     }
-
     function openSsModal(id) {
-      const src = ssStore[id];
-      if (!src) return;
+      const src = ssStore[id]; if (!src) return;
       document.getElementById("ssModalImg").src = src;
       document.getElementById("ssModal").classList.remove("hidden");
     }
@@ -845,137 +643,114 @@
       document.getElementById("ssModal").classList.add("hidden");
       document.getElementById("ssModalImg").src = "";
     }
-
     async function unlockAdminPanel() {
-      const pin = document.getElementById("adminPinInput").value.trim();
-      if (pin !== ADMIN_PIN) {
-        showAlert("adminPinMsg", "Galat password.", false);
-        return;
+      if (document.getElementById("adminPinInput").value.trim() !== ADMIN_PIN) {
+        showAlert("adminPinMsg", "Galat password.", false); return;
       }
       adminUnlocked = true;
       document.getElementById("adminPinBox").classList.add("hidden");
       document.getElementById("adminBodyArea").classList.remove("hidden");
       await syncAndRenderAdmin();
     }
-
     function lockAdminPanel() {
       adminUnlocked = false;
       document.getElementById("adminPinInput").value = "";
       document.getElementById("adminBodyArea").classList.add("hidden");
       document.getElementById("adminPinBox").classList.remove("hidden");
     }
-
     async function syncAndRenderAdmin() {
       if (!adminUnlocked) return;
       await fetchAllSheetRecords();
       renderAdminRecords();
     }
-
     function renderAdminRecords() {
       if (!adminUnlocked) return;
       const body = document.getElementById("adminRecordsBody");
-      const gallery = document.getElementById("adminSsGallery");
       const list = getRecordsList();
       ssStore = {};
+      showAlert("adminStatusMsg", "All phones history loaded (" + list.length + " records).", true);
+      if (!list.length) { body.innerHTML = '<tr><td colspan="10">Koi record nahi mila.</td></tr>'; return; }
 
-      const phonesCount = new Set(list.map(function (r) { return normPhone(r.phone); }).filter(Boolean)).size;
-      showAlert("adminStatusMsg", "Loaded " + list.length + " records across " + phonesCount + " phone numbers.", true);
-
-      const ssItems = list.filter(function (r) { return !!toImageUrl(r.screenshot); }).slice().reverse();
-      if (!ssItems.length) {
-        gallery.innerHTML = '<div class="hint">Abhi koi screenshot nahi aaya.</div>';
-      } else {
-        gallery.innerHTML = ssItems.map(function (r) {
-          const url = toImageUrl(r.screenshot);
-          ssStore[r.id] = url;
-          return (
-            '<div class="ss-card">' +
-              '<img src="' + url + '" alt="SS" onclick="openSsModal(\'' + r.id + '\')" />' +
-              '<div><strong>' + normPhone(r.phone) + '</strong> • ₹' + r.amount + '</div>' +
-              '<div>' + r.status + '</div>' +
-            '</div>'
-          );
-        }).join("");
-      }
-
-      if (!list.length) {
-        body.innerHTML = '<tr><td colspan="9">Koi record nahi mila.</td></tr>';
-        return;
-      }
-
-      body.innerHTML = list.slice().reverse().map(function (r) {
-        const imgUrl = toImageUrl(r.screenshot);
+      body.innerHTML = list.slice().reverse().map(r => {
         let ssView = "-";
-        if (imgUrl) {
-          ssStore[r.id] = imgUrl;
-          ssView = '<img src="' + imgUrl + '" class="ss-thumb" alt="SS" onclick="openSsModal(\'' + r.id + '\')" />';
+        if (r.screenshot && (String(r.screenshot).startsWith("data:image") || String(r.screenshot).startsWith("http"))) {
+          ssStore[r.id] = r.screenshot;
+          ssView = `<img src="${r.screenshot}" class="ss-thumb" alt="SS" onclick="openSsModal('${r.id}')" />`;
         }
-
         let actionBtn = "Done";
-        if (r.status !== "Done" && r.status !== "Not Done") {
+        if (r.type === "topup" && r.status === "Pending") {
           actionBtn =
-            '<button type="button" class="btn btn-sm" onclick="adminSetStatus(\'' + r.id + '\', \'Done\')">Done</button>' +
-            '<button type="button" class="btn btn-outline btn-sm" onclick="adminSetStatus(\'' + r.id + '\', \'Not Done\')">Not Done</button>';
+            `<button type="button" class="btn btn-sm" onclick="adminApproveTopup('${r.id}')">Approve</button> ` +
+            `<button type="button" class="btn btn-outline btn-sm" onclick="adminRejectItem('${r.id}')">Reject</button>`;
+        } else if (r.type === "order" && r.status === "Pending Approval") {
+          actionBtn =
+            `<button type="button" class="btn btn-sm" onclick="adminApproveOrder('${r.id}')">Approve & Deduct</button> ` +
+            `<button type="button" class="btn btn-outline btn-sm" onclick="adminRejectItem('${r.id}')">Reject</button>`;
+        } else if (r.status === "Approved") {
+          actionBtn = `<button type="button" class="btn btn-outline btn-sm" onclick="adminCompleteItem('${r.id}')">Done</button>`;
         }
-
-        return (
-          '<tr>' +
-            '<td>' + r.id + '</td>' +
-            '<td><strong>' + normPhone(r.phone) + '</strong></td>' +
-            '<td>' + r.platform + '<br><small>' + r.service + '</small></td>' +
-            '<td style="word-break:break-all;">' + r.link + '</td>' +
-            '<td>' + r.qty + '</td>' +
-            '<td>₹' + r.amount + '</td>' +
-            '<td>' + ssView + '</td>' +
-            '<td><strong>' + r.status + '</strong></td>' +
-            '<td>' + actionBtn + '</td>' +
-          '</tr>'
-        );
+        return `<tr>
+          <td>${r.id}</td><td><strong>${normPhone(r.phone)}</strong></td>
+          <td>${r.platform}<br><small>${r.service}</small></td>
+          <td style="word-break:break-all;">${r.link}</td>
+          <td>${r.qty}</td><td>₹${r.amount}</td><td>Only Screenshot</td>
+          <td>${ssView}</td><td><strong>${r.status}</strong></td><td>${actionBtn}</td>
+        </tr>`;
       }).join("");
     }
-
-    async function adminSetStatus(id, newStatus) {
-      if (!adminUnlocked) return;
+    async function adminApproveTopup(id) {
       const list = getRecordsList();
-      const item = list.find(function (x) { return String(x.id) === String(id); });
-      if (!item) return;
-
-      item.status = newStatus;
-      saveRecordsList(list);
-
-      await sendToSheet({
-        action: "done",
-        id: item.id,
-        status: newStatus
-      });
-
-      await fetchAllSheetRecords();
-      renderAdminRecords();
-      refreshUserDashboard();
+      const item = list.find(x => String(x.id) === String(id));
+      if (!item || item.status === "Approved") return;
+      item.status = "Approved"; saveRecordsList(list);
+      setBalanceFor(item.phone, getBalanceFor(item.phone) + (parseInt(item.amount, 10) || 0));
+      await sendToSheet({ action: "updateStatus", id: item.id, status: "Approved" });
+      renderAdminRecords(); refreshUserDashboard();
     }
-
+    async function adminApproveOrder(id) {
+      const list = getRecordsList();
+      const item = list.find(x => String(x.id) === String(id));
+      if (!item || item.status !== "Pending Approval") return;
+      const amt = parseInt(item.amount, 10) || 0;
+      const bal = getBalanceFor(item.phone);
+      if (bal < amt) { showAlert("adminStatusMsg", item.phone + " ka balance kam hai (₹" + bal + ").", false); return; }
+      setBalanceFor(item.phone, bal - amt);
+      item.status = "Approved"; saveRecordsList(list);
+      await sendToSheet({ action: "updateStatus", id: item.id, status: "Approved" });
+      renderAdminRecords(); refreshUserDashboard();
+    }
+    async function adminRejectItem(id) {
+      const list = getRecordsList();
+      const item = list.find(x => String(x.id) === String(id));
+      if (!item) return;
+      item.status = "Rejected"; saveRecordsList(list);
+      await sendToSheet({ action: "updateStatus", id: item.id, status: "Rejected" });
+      renderAdminRecords(); refreshUserDashboard();
+    }
+    async function adminCompleteItem(id) {
+      const list = getRecordsList();
+      const item = list.find(x => String(x.id) === String(id));
+      if (!item) return;
+      item.status = "Completed"; saveRecordsList(list);
+      await sendToSheet({ action: "updateStatus", id: item.id, status: "Completed" });
+      renderAdminRecords(); refreshUserDashboard();
+    }
     function unlockPanel938() {
-      const pin = document.getElementById("pin938Input").value.trim();
-      if (pin !== PANEL_938_PIN) {
-        showAlert("pin938Msg", "Galat password.", false);
-        return;
+      if (document.getElementById("pin938Input").value.trim() !== PANEL_938_PIN) {
+        showAlert("pin938Msg", "Galat password.", false); return;
       }
       panel938Unlocked = true;
       document.getElementById("pin938Box").classList.add("hidden");
       document.getElementById("panel938Content").classList.remove("hidden");
     }
-
-    async function applyQuickBalance938() {
+    function applyQuickBalance938() {
       if (!panel938Unlocked) return;
       const phone = normPhone(document.getElementById("quickAddPhone").value);
       const amt = parseInt(document.getElementById("quickAddAmt").value, 10) || 0;
-      if (phone.length < 10 || amt < 1) {
-        showAlert("panel938Msg", "Sahi 10-digit phone number aur amount daalein.", false);
-        return;
-      }
-
+      if (phone.length < 10 || amt < 1) { showAlert("panel938Msg", "Sahi phone aur amount daalein.", false); return; }
+      const users = getUsersMap();
+      if (!users[phone]) { users[phone] = { id: phone, phone, pass: "0000", createdAt: Date.now() }; saveUsersMap(users); }
       const nextBal = setBalanceFor(phone, getBalanceFor(phone) + amt);
-      await sendToSheet({ action: "addBalance", phone: phone, addBalance: amt });
       showAlert("panel938Msg", phone + " ka naya balance ₹" + nextBal + " ho gaya.", true);
       refreshUserDashboard();
     }
